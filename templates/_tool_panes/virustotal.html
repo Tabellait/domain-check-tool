@@ -1,0 +1,27 @@
+<div class="d-flex gap-1 mb-2">
+  <button type="button" class="btn btn-sm btn-outline-primary vt-mode-btn active" data-mode="lookup">Lookup</button>
+  <button type="button" class="btn btn-sm btn-outline-primary vt-mode-btn" data-mode="upload">Upload File</button>
+</div>
+<form id="virustotal-form" class="d-flex gap-2 align-items-end" autocomplete="off">
+  <div>
+    <select id="vt-type" class="form-select form-select-sm" style="width:6.5rem">
+      <option value="domain" selected>Domain</option>
+      <option value="ip">IP</option>
+      <option value="url">URL</option>
+      <option value="hash">File Hash</option>
+    </select>
+  </div>
+  <div class="flex-grow-1">
+    <input id="vt-query" class="form-control form-control-sm" placeholder="example.com" />
+  </div>
+  <button id="vt-btn" class="btn btn-sm btn-outline-secondary" type="submit">Scan</button>
+</form>
+<form id="virustotal-upload-form" class="d-none" autocomplete="off" enctype="multipart/form-data">
+  <div class="d-flex gap-2 align-items-end">
+    <div class="flex-grow-1">
+      <input type="file" id="vt-file" name="file" class="form-control form-control-sm" />
+    </div>
+    <button id="vt-upload-btn" class="btn btn-sm btn-outline-secondary" type="submit">Upload &amp; Scan</button>
+  </div>
+  <div class="form-text">Max 32 MB. File is sent to VirusTotal for analysis.</div>
+</form>

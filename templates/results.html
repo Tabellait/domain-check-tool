@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h1 class="h3 mb-1">Results</h1>
+      <div class="text-secondary">Search past check runs across all domains.</div>
+    </div>
+    <form method="get" action="{{ url_for('main.results') }}" class="d-flex gap-2">
+      <input class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Search domain / JSON / errors..." />
+      <button class="btn btn-sm btn-outline-secondary" type="submit">Search</button>
+    </form>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div class="fw-semibold">Runs</div>
+        <div class="text-secondary small">{{ total }} total</div>
+      </div>
+
+      {% if not runs %}
+        <div class="text-secondary">No results.</div>
+      {% else %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Domain</th>
+                <th>Started</th>
+                <th>Status</th>
+                <th>Checks</th>
+                <th class="text-end">Open</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for run in runs %}
+                {% set checks = run_checklists.get(run.id) %}
+                <tr>
+                  <td>
+                    <div class="fw-semibold">{{ run.domain.name }}</div>
+                    <div class="text-secondary small">Run #{{ run.id }}</div>
+                  </td>
+                  <td>
+                    <div class="fw-semibold">{{ run.started_at|prague_dt('%Y-%m-%d %H:%M:%S') }}</div>
+                    {% if run.finished_at %}
+                      <div class="text-secondary small">Finished {{ run.finished_at|prague_dt('%Y-%m-%d %H:%M:%S') }}</div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if run.status == 'ok' %}
+                      <span class="badge text-bg-success">OK</span>
+                    {% else %}
+                      <span class="badge text-bg-danger">{{ run.status }}</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if not checks %}
+                      <span class="text-secondary small">—</span>
+                    {% else %}
+                      <div class="d-flex flex-wrap gap-1">
+                        {% for item in checks %}
+                          {% if item.status == 'ok' %}
+                            <span class="badge text-bg-success">{{ item.label }}</span>
+                          {% elif item.status == 'bad' %}
+                            <span class="badge text-bg-danger">{{ item.label }}</span>
+                          {% elif item.status == 'warn' %}
+                            <span class="badge text-bg-warning">{{ item.label }}</span>
+                          {% else %}
+                            <span class="badge text-bg-secondary">{{ item.label }}</span>
+                          {% endif %}
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    <a class="btn btn-sm btn-outline-info" href="{{ url_for('main.run_detail', run_id=run.id) }}">View</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+
+      {% if pages > 1 %}
+        <div class="d-flex align-items-center justify-content-between mt-3">
+          <div class="text-secondary small">Page {{ page }} of {{ pages }}</div>
+          <div class="d-flex gap-2">
+            {% if page > 1 %}
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.results', q=q, page=page-1) }}">Prev</a>
+            {% endif %}
+            {% if page < pages %}
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.results', q=q, page=page+1) }}">Next</a>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

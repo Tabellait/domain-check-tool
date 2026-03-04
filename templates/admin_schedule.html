@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="mb-3">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.domains') }}">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Schedule</li>
+      </ol>
+    </nav>
+    <h1 class="h4 mb-0">Schedule</h1>
+    <div class="text-secondary small">Configure scheduled checks and review run history.</div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-xl-5">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="fw-semibold mb-2">Scheduled checks</div>
+          <form method="post" action="{{ url_for('main.admin_schedule') }}" class="vstack gap-2">
+            {{ form.hidden_tag() }}
+            <div class="form-check">
+              {{ form.schedule_enabled(class_='form-check-input') }}
+              <label class="form-check-label">{{ form.schedule_enabled.label.text }}</label>
+            </div>
+            <div>
+              <label class="form-label">{{ form.schedule_interval_minutes.label.text }}</label>
+              {{ form.schedule_interval_minutes(class_='form-control') }}
+              <div class="form-text">Minimum 5 minutes.</div>
+            </div>
+            <button class="btn btn-outline-secondary" type="submit">Save schedule</button>
+          </form>
+
+          {% if admin_action_form %}
+            <form method="post" action="{{ url_for('main.admin_schedule_run_now') }}" class="mt-2">
+              {{ admin_action_form.hidden_tag() }}
+              <button class="btn btn-outline-info" type="submit">Run scheduled check now</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-7">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="fw-semibold mb-2">Recent runs</div>
+          {% if not scheduler_runs %}
+            <div class="text-secondary small">No scheduled run history yet.</div>
+          {% else %}
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Started</th>
+                    <th>Source</th>
+                    <th>Status</th>
+                    <th>Checked</th>
+                    <th>Errors</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for r in scheduler_runs %}
+                    <tr>
+                      <td class="text-secondary small">
+                        <a class="link-body-emphasis text-decoration-none" href="{{ url_for('main.admin_schedule_run_detail', run_id=r.id) }}">{{ r.started_at|prague_dt('%Y-%m-%d %H:%M:%S') }}</a>
+                      </td>
+                      <td><span class="badge text-bg-secondary">{{ r.source }}</span></td>
+                      <td>
+                        {% if r.status == 'ok' %}
+                          <span class="badge text-bg-success">OK</span>
+                        {% elif r.status == 'error' %}
+                          <span class="badge text-bg-danger">Error</span>
+                        {% else %}
+                          <span class="badge text-bg-secondary">{{ r.status }}</span>
+                        {% endif %}
+                      </td>
+                      <td class="text-secondary small">{{ (r.domains_ok + r.domains_error) }}/{{ r.domains_total }}</td>
+                      <td class="text-secondary small">{{ r.domains_error }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

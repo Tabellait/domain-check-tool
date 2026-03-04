@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="mb-3">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.domains') }}">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Users</li>
+      </ol>
+    </nav>
+    <h1 class="h4 mb-0">Users</h1>
+    <div class="text-secondary small">Admin-only user management.</div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-5">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="fw-semibold mb-2">Create user</div>
+          <form method="post" action="{{ url_for('main.admin_users') }}" class="vstack gap-2">
+            {{ form.hidden_tag() }}
+
+            <div>
+              <label class="form-label">Username</label>
+              {{ form.username(class_='form-control', autocomplete='username') }}
+            </div>
+
+            <div>
+              <label class="form-label">Password</label>
+              {{ form.password(class_='form-control', autocomplete='new-password') }}
+              <div class="form-text">At least 8 characters.</div>
+            </div>
+
+            <div class="form-check">
+              {{ form.is_admin(class_='form-check-input') }}
+              <label class="form-check-label">Admin</label>
+            </div>
+
+            <button class="btn btn-primary" type="submit">Create</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="fw-semibold">Accounts</div>
+            <div class="text-secondary small">{{ users|length }} total</div>
+          </div>
+
+          {% if not users %}
+            <div class="text-secondary">No users found.</div>
+          {% else %}
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for u in users %}
+                    <tr>
+                      <td>
+                        <div class="fw-semibold">{{ u.username }}</div>
+                        <div class="text-secondary small">Created {{ u.created_at|prague_dt('%Y-%m-%d %H:%M') }}</div>
+                      </td>
+                      <td>
+                        {% if u.is_admin %}
+                          <span class="badge text-bg-warning">Admin</span>
+                        {% else %}
+                          <span class="badge text-bg-secondary">User</span>
+                        {% endif %}
+                      </td>
+                      <td class="text-end">
+                        {% if u.id == current_user.id %}
+                          <span class="text-secondary small">Current</span>
+                        {% else %}
+                          <form class="d-inline" method="post" action="{{ url_for('main.admin_delete_user', user_id=u.id) }}" onsubmit="return confirm('Delete this user?');">
+                            {{ form.csrf_token }}
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                          </form>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="text-secondary small mt-3">
+        Deleting the last admin account is blocked.
+      </div>
+    </div>
+  </div>
+{% endblock %}

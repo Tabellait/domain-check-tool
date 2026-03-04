@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-5">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="mb-3">
+            <h1 class="h4 mb-1">Two-Factor Authentication</h1>
+            <div class="text-secondary">Enter the 6-digit code from your authenticator app.</div>
+          </div>
+
+          <form method="post" action="{{ url_for('main.login_2fa') }}" class="vstack gap-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            <div>
+              <label class="form-label">Authentication Code</label>
+              <input type="text" name="code" class="form-control" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autofocus required placeholder="000000" />
+            </div>
+
+            <button class="btn btn-primary" type="submit">Verify</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('main.login') }}">Back to login</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-5">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="mb-3">
+            <h1 class="h4 mb-1">Login</h1>
+            <div class="text-secondary">Sign in to continue.</div>
+          </div>
+
+          {% if needs_bootstrap %}
+            <div class="alert alert-warning" role="alert">
+              No users exist yet. Set <span class="fw-semibold">ADMIN_USERNAME</span> and <span class="fw-semibold">ADMIN_PASSWORD</span>
+              in your environment (or a <span class="fw-semibold">.env</span> file) and restart the app to create the initial admin.
+            </div>
+          {% endif %}
+
+          <form method="post" action="{{ url_for('main.login') }}" class="vstack gap-3">
+            {{ form.hidden_tag() }}
+
+            <div>
+              <label class="form-label">Username</label>
+              {{ form.username(class_='form-control', autocomplete='username') }}
+            </div>
+
+            <div>
+              <label class="form-label">Password</label>
+              {{ form.password(class_='form-control', autocomplete='current-password') }}
+            </div>
+
+            <button class="btn btn-primary" type="submit">Login</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

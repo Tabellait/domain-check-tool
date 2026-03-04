@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-5">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="mb-3">
+            <h1 class="h4 mb-1">Create account</h1>
+            {% if first_user %}
+              <div class="text-secondary">First-time setup: create your admin login.</div>
+            {% else %}
+              <div class="text-secondary">Create a new account.</div>
+            {% endif %}
+          </div>
+
+          <form method="post" action="{{ url_for('main.register') }}" class="vstack gap-3">
+            {{ form.hidden_tag() }}
+
+            <div>
+              <label class="form-label">Username</label>
+              {{ form.username(class_='form-control', autocomplete='username') }}
+            </div>
+
+            <div>
+              <label class="form-label">Password</label>
+              {{ form.password(class_='form-control', autocomplete='new-password') }}
+              <div class="form-text">Use at least 8 characters.</div>
+            </div>
+
+            <div>
+              <label class="form-label">Confirm password</label>
+              {{ form.confirm_password(class_='form-control', autocomplete='new-password') }}
+            </div>
+
+            <button class="btn btn-primary" type="submit">Create account</button>
+
+            <div class="text-secondary small">
+              Already have an account?
+              <a href="{{ url_for('main.login') }}">Login</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

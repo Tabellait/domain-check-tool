@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="mb-3">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.domains') }}">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Settings</li>
+      </ol>
+    </nav>
+    <h1 class="h4 mb-0">Settings</h1>
+    <div class="text-secondary small">Configure notifications.</div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12">
+      <form method="post" class="vstack gap-3">
+        {{ form.hidden_tag() }}
+
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <div class="fw-semibold mb-2">Email notifications (SMTP)</div>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label class="form-label">{{ form.smtp_host.label.text }}</label>
+                {{ form.smtp_host(class_='form-control', placeholder='smtp.example.com') }}
+              </div>
+              <div class="col-12 col-md-3">
+                <label class="form-label">{{ form.smtp_port.label.text }}</label>
+                {{ form.smtp_port(class_='form-control', placeholder='587') }}
+              </div>
+              <div class="col-12 col-md-3">
+                <label class="form-label">{{ form.smtp_from_email.label.text }}</label>
+                {{ form.smtp_from_email(class_='form-control', placeholder='alerts@example.com') }}
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label">{{ form.smtp_username.label.text }}</label>
+                {{ form.smtp_username(class_='form-control', placeholder='username') }}
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">{{ form.smtp_password.label.text }}</label>
+                {{ form.smtp_password(class_='form-control', placeholder='(leave blank to keep existing)') }}
+                <div class="form-text">Stored in the app database. Use a dedicated SMTP account.</div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">{{ form.notify_to_emails.label.text }}</label>
+                {{ form.notify_to_emails(class_='form-control', rows='2', placeholder='ops@example.com, security@example.com') }}
+                <div class="form-text">Comma-separated recipients.</div>
+              </div>
+
+              <div class="col-12">
+                <div class="d-flex flex-wrap gap-4">
+                  <div class="form-check">
+                    {{ form.smtp_use_starttls(class_='form-check-input') }}
+                    <label class="form-check-label">{{ form.smtp_use_starttls.label.text }}</label>
+                  </div>
+                  <div class="form-check">
+                    {{ form.smtp_use_ssl(class_='form-check-input') }}
+                    <label class="form-check-label">{{ form.smtp_use_ssl.label.text }}</label>
+                  </div>
+                </div>
+                <div class="form-text">Enable either STARTTLS or SSL (not both).</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <div class="fw-semibold mb-2">Slack notifications</div>
+
+            <div class="row g-3">
+              <div class="col-12">
+                <div class="form-check">
+                  {{ form.slack_enabled(class_='form-check-input') }}
+                  <label class="form-check-label">{{ form.slack_enabled.label.text }}</label>
+                </div>
+                <div class="form-text">Uses an Incoming Webhook URL.</div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">{{ form.slack_webhook_url.label.text }}</label>
+                {{ form.slack_webhook_url(class_='form-control', placeholder='(leave blank to keep existing)') }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <div class="fw-semibold mb-2">VirusTotal integration</div>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">{{ form.virustotal_api_key.label.text }}</label>
+                {{ form.virustotal_api_key(class_='form-control', placeholder='(leave blank to keep existing)') }}
+                <div class="form-text">Get a free API key at <a href="https://www.virustotal.com/gui/my-apikey" target="_blank" rel="noopener">virustotal.com</a>. Used by the VirusTotal Lookup tool.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <button class="btn btn-primary" type="submit">Save settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {# ── API Key Management ─────────────────────────────────── #}
+  <div class="mt-4">
+    <h2 class="h5 mb-3">API Keys</h2>
+    <div class="row g-3">
+      <div class="col-12 col-lg-5">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <div class="fw-semibold mb-2">Create API key</div>
+            <div class="d-flex gap-2">
+              <input type="text" id="api-key-name" class="form-control form-control-sm" placeholder="Key name (e.g. monitoring)" maxlength="64" />
+              <button id="api-key-create-btn" class="btn btn-sm btn-primary text-nowrap" type="button">Create</button>
+            </div>
+            <div id="api-key-created" class="mt-2 d-none">
+              <div class="alert alert-success py-2 px-3 small mb-0">
+                <div class="fw-semibold mb-1">Key created — copy it now, it won't be shown again:</div>
+                <code id="api-key-value" class="d-block user-select-all" style="word-break:break-all"></code>
+              </div>
+            </div>
+            <div class="form-text mt-2">API keys allow external scripts to access the API. Keys are hashed and cannot be recovered.</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <div class="fw-semibold mb-2">Your API keys</div>
+            <div id="api-keys-list"><div class="text-secondary small">Loading…</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ── 2FA Settings ────────────────────────────────────────── #}
+  <div class="mt-4">
+    <h2 class="h5 mb-3">Two-Factor Authentication</h2>
+    <div class="row g-3">
+      <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            {% if current_user.totp_secret %}
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="badge text-bg-success">Enabled</span>
+                <span class="fw-semibold">2FA is active on your account</span>
+              </div>
+              {% if current_user.totp_enforced %}
+                <div class="text-secondary small">2FA is enforced by your administrator and cannot be disabled.</div>
+              {% else %}
+                <form method="post" action="{{ url_for('main.disable_2fa') }}" onsubmit="return confirm('Are you sure you want to disable 2FA? This will make your account less secure.');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Disable 2FA</button>
+                </form>
+              {% endif %}
+            {% else %}
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="badge text-bg-warning">Off</span>
+                <span class="fw-semibold">2FA is not enabled</span>
+              </div>
+              {% if current_user.totp_enforced %}
+                <div class="text-warning small mb-2">Your administrator requires 2FA. Please set it up now.</div>
+              {% endif %}
+              <a class="btn btn-sm btn-primary" href="{{ url_for('main.setup_2fa') }}">Set up 2FA</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ── User Management ──────────────────────────────────── #}
+  {% if user_form and users is defined %}
+  <div class="mt-4">
+    <h2 class="h5 mb-3">User Management</h2>
+    <div class="row g-3">
+      <div class="col-12 col-lg-5">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <div class="fw-semibold mb-2">Create user</div>
+            <form method="post" action="{{ url_for('main.admin_users') }}" class="vstack gap-2">
+              {{ user_form.hidden_tag() }}
+              <div>
+                <label class="form-label">Username</label>
+                {{ user_form.username(class_='form-control', autocomplete='username') }}
+              </div>
+              <div>
+                <label class="form-label">Password</label>
+                {{ user_form.password(class_='form-control', autocomplete='new-password') }}
+                <div class="form-text">At least 8 characters.</div>
+              </div>
+              <div class="form-check">
+                {{ user_form.is_admin(class_='form-check-input') }}
+                <label class="form-check-label">Admin</label>
+              </div>
+              <button class="btn btn-primary" type="submit">Create</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <div class="fw-semibold">Accounts</div>
+              <div class="text-secondary small">{{ users|length }} total</div>
+            </div>
+            {% if not users %}
+              <div class="text-secondary">No users found.</div>
+            {% else %}
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Username</th>
+                      <th>Role</th>
+                      <th>2FA</th>
+                      <th class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for u in users %}
+                      <tr>
+                        <td>
+                          <div class="fw-semibold">{{ u.username }}</div>
+                          <div class="text-secondary small">Created {{ u.created_at|prague_dt('%Y-%m-%d %H:%M') }}</div>
+                        </td>
+                        <td>
+                          {% if u.is_admin %}
+                            <span class="badge text-bg-warning">Admin</span>
+                          {% else %}
+                            <span class="badge text-bg-secondary">User</span>
+                          {% endif %}
+                        </td>
+                        <td>
+                          {% if u.totp_secret %}
+                            <span class="badge text-bg-success">Enabled</span>
+                          {% elif u.totp_enforced %}
+                            <span class="badge text-bg-warning">Enforced</span>
+                          {% else %}
+                            <span class="badge text-bg-secondary">Off</span>
+                          {% endif %}
+                        </td>
+                        <td class="text-end">
+                          <div class="d-flex gap-1 justify-content-end flex-wrap">
+                            {% if u.id != current_user.id %}
+                              {% if not u.totp_enforced %}
+                                <form class="d-inline" method="post" action="{{ url_for('main.admin_enforce_2fa', user_id=u.id) }}">
+                                  {{ user_form.csrf_token }}
+                                  <button class="btn btn-sm btn-outline-warning" type="submit" title="Enforce 2FA">Enforce 2FA</button>
+                                </form>
+                              {% else %}
+                                <form class="d-inline" method="post" action="{{ url_for('main.admin_unenforce_2fa', user_id=u.id) }}">
+                                  {{ user_form.csrf_token }}
+                                  <button class="btn btn-sm btn-outline-secondary" type="submit" title="Remove 2FA enforcement">Un-enforce</button>
+                                </form>
+                              {% endif %}
+                              {% if u.totp_secret %}
+                                <form class="d-inline" method="post" action="{{ url_for('main.admin_reset_2fa', user_id=u.id) }}">
+                                  {{ user_form.csrf_token }}
+                                  <button class="btn btn-sm btn-outline-info" type="submit" title="Reset user's 2FA">Reset 2FA</button>
+                                </form>
+                              {% endif %}
+                              <form class="d-inline" method="post" action="{{ url_for('main.admin_delete_user', user_id=u.id) }}" onsubmit="return confirm('Delete this user?');">
+                                {{ user_form.csrf_token }}
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                              </form>
+                            {% else %}
+                              <span class="text-secondary small">Current</span>
+                            {% endif %}
+                          </div>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% endif %}
+            <div class="text-secondary small mt-2">Deleting the last admin account is blocked.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+{% endblock %}

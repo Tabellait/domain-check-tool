@@ -1,0 +1,207 @@
+{# ── NSLookup ────────────────── #}
+<div class="tab-pane fade show active" id="pane-nslookup" role="tabpanel" data-tool-id="nslookup">
+  <form id="nslookup-form" class="d-flex gap-2 align-items-end" autocomplete="off">
+    <div class="flex-grow-1">
+      <label class="form-label mb-1">Domain</label>
+      <input id="nslookup-domain" class="form-control" placeholder="example.com" />
+    </div>
+    <div>
+      <label class="form-label mb-1">Type</label>
+      <select id="nslookup-type" class="form-select" style="width: 6.5rem;">
+        <option value="A">A</option>
+        <option value="AAAA">AAAA</option>
+        <option value="MX">MX</option>
+        <option value="NS">NS</option>
+        <option value="TXT">TXT</option>
+        <option value="CNAME">CNAME</option>
+      </select>
+    </div>
+    <button id="nslookup-btn" class="btn btn-outline-secondary" type="submit">Lookup</button>
+  </form>
+  <div id="nslookup-result" class="nslookup-result"></div>
+</div>
+
+{# ── Ping ────────────────────── #}
+<div class="tab-pane fade" id="pane-ping" role="tabpanel" data-tool-id="ping">
+  <form id="ping-form" class="d-flex gap-2 align-items-end" autocomplete="off">
+    <div class="flex-grow-1">
+      <label class="form-label mb-1">Host</label>
+      <input id="ping-host" class="form-control" placeholder="example.com or 1.2.3.4" />
+    </div>
+    <div>
+      <label class="form-label mb-1">Count</label>
+      <select id="ping-count" class="form-select" style="width: 5.5rem;">
+        <option value="4" selected>4</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="8">8</option>
+        <option value="10">10</option>
+      </select>
+    </div>
+    <button id="ping-btn" class="btn btn-outline-secondary" type="submit">Ping</button>
+  </form>
+  <div id="ping-result" class="tool-result mt-2"></div>
+</div>
+
+{# ── Traceroute ──────────────── #}
+<div class="tab-pane fade" id="pane-traceroute" role="tabpanel" data-tool-id="traceroute">
+  <form id="traceroute-form" class="d-flex gap-2 align-items-end" autocomplete="off">
+    <div class="flex-grow-1">
+      <label class="form-label mb-1">Host</label>
+      <input id="traceroute-host" class="form-control" placeholder="example.com or 1.2.3.4" />
+    </div>
+    <button id="traceroute-btn" class="btn btn-outline-secondary" type="submit">Trace</button>
+  </form>
+  <div id="traceroute-result" class="tool-result mt-2"></div>
+</div>
+
+{# ── HTTP Headers ────────────── #}
+<div class="tab-pane fade" id="pane-headers" role="tabpanel" data-tool-id="headers">
+  <form id="headers-form" class="d-flex gap-2 align-items-end" autocomplete="off">
+    <div class="flex-grow-1">
+      <label class="form-label mb-1">URL</label>
+      <input id="headers-url" class="form-control" placeholder="https://example.com" />
+    </div>
+    <button id="headers-btn" class="btn btn-outline-secondary" type="submit">Fetch</button>
+  </form>
+  <div id="headers-result" class="tool-result mt-2"></div>
+</div>
+
+{# ── Whois ───────────────────── #}
+<div class="tab-pane fade" id="pane-whois" role="tabpanel" data-tool-id="whois">
+  <form id="whois-form" class="d-flex gap-2 align-items-end" autocomplete="off">
+    <div class="flex-grow-1">
+      <label class="form-label mb-1">Domain</label>
+      <input id="whois-domain" class="form-control" placeholder="example.com" />
+    </div>
+    <button id="whois-btn" class="btn btn-outline-secondary" type="submit">Lookup</button>
+  </form>
+  <div id="whois-result" class="tool-result mt-2"></div>
+</div>
+
+{# ── Port scan ───────────────── #}
+<div class="tab-pane fade" id="pane-portscan" role="tabpanel" data-tool-id="portscan">
+  <form id="portscan-form" class="d-flex gap-2 align-items-end" autocomplete="off">
+    <div class="flex-grow-1">
+      <label class="form-label mb-1">Host</label>
+      <input id="portscan-host" class="form-control" placeholder="example.com or 1.2.3.4" />
+    </div>
+    <button id="portscan-btn" class="btn btn-outline-secondary" type="submit">Scan</button>
+  </form>
+  <div id="portscan-result" class="tool-result mt-2"></div>
+</div>
+
+{# ── DNS Propagation ─────────── #}
+<div class="tab-pane fade" id="pane-dnsprop" role="tabpanel" data-tool-id="dnsprop">
+  <form id="dnsprop-form" class="d-flex gap-2 align-items-end" autocomplete="off">
+    <div class="flex-grow-1">
+      <label class="form-label mb-1">Domain</label>
+      <input id="dnsprop-domain" class="form-control" placeholder="example.com" />
+    </div>
+    <div>
+      <label class="form-label mb-1">Type</label>
+      <select id="dnsprop-type" class="form-select" style="width: 6.5rem;">
+        <option value="A">A</option>
+        <option value="AAAA">AAAA</option>
+        <option value="MX">MX</option>
+        <option value="NS">NS</option>
+        <option value="TXT">TXT</option>
+        <option value="CNAME">CNAME</option>
+      </select>
+    </div>
+    <button id="dnsprop-btn" class="btn btn-outline-secondary" type="submit">Check</button>
+  </form>
+  <div id="dnsprop-result" class="tool-result mt-2"></div>
+</div>
+
+{# ── MTR ─────────────────────── #}
+<div class="tab-pane fade" id="pane-mtr" role="tabpanel" data-tool-id="mtr">
+  <form id="mtr-form" class="d-flex gap-2 align-items-end" autocomplete="off">
+    <div class="flex-grow-1">
+      <label class="form-label mb-1">Host</label>
+      <input id="mtr-host" class="form-control" placeholder="example.com or 1.2.3.4" />
+    </div>
+    <div>
+      <label class="form-label mb-1">Cycles</label>
+      <select id="mtr-count" class="form-select" style="width: 5.5rem;">
+        <option value="5" selected>5</option>
+        <option value="3">3</option>
+        <option value="10">10</option>
+      </select>
+    </div>
+    <button id="mtr-btn" class="btn btn-outline-secondary" type="submit">Run</button>
+  </form>
+  <div id="mtr-result" class="tool-result mt-2"></div>
+</div>
+
+{# ── SMTP Test ───────────────── #}
+<div class="tab-pane fade" id="pane-smtptest" role="tabpanel" data-tool-id="smtptest">
+  <form id="smtptest-form" class="d-flex gap-2 align-items-end" autocomplete="off">
+    <div class="flex-grow-1">
+      <label class="form-label mb-1">Mail server</label>
+      <input id="smtptest-host" class="form-control" placeholder="mail.example.com" />
+    </div>
+    <div>
+      <label class="form-label mb-1">Port</label>
+      <select id="smtptest-port" class="form-select" style="width: 5.5rem;">
+        <option value="587" selected>587</option>
+        <option value="25">25</option>
+        <option value="465">465</option>
+      </select>
+    </div>
+    <button id="smtptest-btn" class="btn btn-outline-secondary" type="submit">Test</button>
+  </form>
+  <div id="smtptest-result" class="tool-result mt-2"></div>
+</div>
+
+{# ── SPF/DKIM/DMARC ─────────── #}
+<div class="tab-pane fade" id="pane-spfdkim" role="tabpanel" data-tool-id="spfdkim">
+  <form id="spfdkim-form" class="d-flex gap-2 align-items-end" autocomplete="off">
+    <div class="flex-grow-1">
+      <label class="form-label mb-1">Domain</label>
+      <input id="spfdkim-domain" class="form-control" placeholder="example.com" />
+    </div>
+    <button id="spfdkim-btn" class="btn btn-outline-secondary" type="submit">Validate</button>
+  </form>
+  <div id="spfdkim-result" class="tool-result mt-2"></div>
+</div>
+
+{# ── Email Deliverability ────── #}
+<div class="tab-pane fade" id="pane-emaildeliv" role="tabpanel" data-tool-id="emaildeliv">
+  <form id="emaildeliv-form" class="d-flex gap-2 align-items-end" autocomplete="off">
+    <div class="flex-grow-1">
+      <label class="form-label mb-1">Email address</label>
+      <input id="emaildeliv-email" class="form-control" placeholder="user@example.com" />
+    </div>
+    <button id="emaildeliv-btn" class="btn btn-outline-secondary" type="submit">Test</button>
+  </form>
+  <div id="emaildeliv-result" class="tool-result mt-2"></div>
+</div>
+
+{# ── IP Geolocation ──────────── #}
+<div class="tab-pane fade" id="pane-geoip" role="tabpanel" data-tool-id="geoip">
+  <form id="geoip-form" class="d-flex gap-2 align-items-end" autocomplete="off">
+    <div class="flex-grow-1">
+      <label class="form-label mb-1">IP or domain</label>
+      <input id="geoip-ip" class="form-control" placeholder="8.8.8.8 or example.com" />
+    </div>
+    <button id="geoip-btn" class="btn btn-outline-secondary" type="submit">Lookup</button>
+  </form>
+  <div id="geoip-result" class="tool-result mt-2"></div>
+</div>
+
+{# ── Password / Hash ─────────── #}
+<div class="tab-pane fade" id="pane-passhash" role="tabpanel" data-tool-id="passhash">
+  <div class="d-flex gap-2 mb-2">
+    <button class="btn btn-sm btn-outline-primary passhash-mode active" data-mode="generate">Generate password</button>
+    <button class="btn btn-sm btn-outline-primary passhash-mode" data-mode="hash">Hash text</button>
+  </div>
+  <form id="passhash-form" class="d-flex gap-2 align-items-end" autocomplete="off">
+    <div class="flex-grow-1" id="passhash-input-wrap">
+      <label class="form-label mb-1" id="passhash-label">Length</label>
+      <input id="passhash-input" class="form-control" placeholder="20" value="20" />
+    </div>
+    <button id="passhash-btn" class="btn btn-outline-secondary" type="submit">Generate</button>
+  </form>
+  <div id="passhash-result" class="tool-result mt-2"></div>
+</div>

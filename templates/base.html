@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or "IT Tools" }}</title>
+    <script>
+      (function () {
+        const key = 'domaincheck.theme';
+        let t = null;
+        try {
+          t = window.localStorage.getItem(key);
+        } catch (_) {
+          t = null;
+        }
+        if (t !== 'light' && t !== 'dark') {
+          try {
+            t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          } catch (_) {
+            t = 'light';
+          }
+        }
+        document.documentElement.setAttribute('data-bs-theme', t);
+
+        const lightHref = 'https://cdn.jsdelivr.net/npm/bootswatch@5.3.2/dist/zephyr/bootstrap.min.css';
+        const darkHref = 'https://cdn.jsdelivr.net/npm/bootswatch@5.3.2/dist/darkly/bootstrap.min.css';
+        const href = t === 'dark' ? darkHref : lightHref;
+
+        const existing = document.getElementById('bootswatch-theme');
+        if (existing) {
+          existing.setAttribute('href', href);
+          return;
+        }
+        const link = document.createElement('link');
+        link.id = 'bootswatch-theme';
+        link.rel = 'stylesheet';
+        link.href = href;
+        document.head.appendChild(link);
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <noscript>
+      <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.2/dist/zephyr/bootstrap.min.css" rel="stylesheet">
+    </noscript>
+    <link href="{{ url_for('static', filename='app.css', v=config.get('ASSET_VERSION', 1)) }}" rel="stylesheet">
+  </head>
+  <body>
+    {% set embed = request.args.get('embed') == '1' %}
+    {% set hide_navbar = hide_navbar|default(false) %}
+    {% set full_bleed = full_bleed|default(false) %}
+    {% set use_shell = (not embed) %}
+    {% set show_sidebar = current_user.is_authenticated %}
+    {% if not embed and not hide_navbar and not use_shell %}
+      <nav class="navbar navbar-expand-lg border-bottom app-navbar">
+        <div class="container-fluid px-2 px-lg-3">
+          {% set p = request.path or '' %}
+          {% if current_user.is_authenticated %}
+            <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="{{ url_for('main.domains') }}">
+              <img src="{{ url_for('main.numeto_icon') }}" alt="Numeto" style="height: 22px; width: auto;" />
+              <span>IT Tools</span>
+            </a>
+          {% else %}
+            <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="{{ url_for('main.login') }}">
+              <img src="{{ url_for('main.numeto_icon') }}" alt="Numeto" style="height: 22px; width: auto;" />
+              <span>IT Tools</span>
+            </a>
+          {% endif %}
+          <div class="ms-auto d-flex align-items-center gap-2">
+            {% if current_user.is_authenticated %}
+              <ul class="navbar-nav flex-row flex-wrap align-items-center gap-1">
+                <li class="nav-item"><a class="nav-link px-2 {% if p == url_for('main.domains') %}active{% endif %}" href="{{ url_for('main.domains') }}">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link px-2 {% if p == url_for('main.domains_all') %}active{% endif %}" href="{{ url_for('main.domains_all') }}">All domains</a></li>
+                {% if current_user.is_admin %}
+                  <li class="nav-item"><a class="nav-link px-2 {% if p == url_for('main.admin_settings') or p == url_for('main.admin_users') %}active{% endif %}" href="{{ url_for('main.admin_settings') }}">Settings</a></li>
+                {% endif %}
+                <li class="nav-item"><a class="nav-link px-2" href="{{ url_for('main.logout') }}">Logout</a></li>
+              </ul>
+              <button id="theme-toggle" class="btn btn-outline-secondary btn-sm" type="button">Theme</button>
+            {% else %}
+              <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.login') }}">Login</a>
+            {% endif %}
+          </div>
+        </div>
+      </nav>
+    {% endif %}
+
+    {% if use_shell %}
+      {% set p = request.path or '' %}
+      <div class="dash-shell">
+        {% if show_sidebar %}
+          <aside class="dash-sidebar">
+            <div class="dash-sidebar-inner">
+              <div class="dash-brand">
+                <a class="d-flex align-items-center gap-2 text-decoration-none" href="{{ url_for('main.domains') }}">
+                  <img src="{{ url_for('main.numeto_icon') }}" alt="Numeto" style="height: 22px; width: auto;" />
+                  <span class="fw-semibold">IT Tools</span>
+                </a>
+              </div>
+
+              <div class="dash-nav mt-3">
+                <a class="dash-nav-link {% if p == url_for('main.domains') %}active{% endif %}" href="{{ url_for('main.domains') }}">
+                  <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25a2.25 2.25 0 0 1-2.25-2.25v-2.25Z"/></svg>
+                  Dashboard
+                </a>
+                <a class="dash-nav-link {% if p == url_for('main.domains_all') %}active{% endif %}" href="{{ url_for('main.domains_all') }}">
+                  <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5a17.92 17.92 0 0 1-8.716-2.247m0 0A8.966 8.966 0 0 1 3 12c0-1.264.26-2.467.732-3.558"/></svg>
+                  Domains
+                </a>
+                <a class="dash-nav-link {% if p.startswith(url_for('main.tools')) %}active{% endif %}" href="{{ url_for('main.tools') }}">
+                  <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 0 0 4.486-6.336l-3.276 3.277a3.004 3.004 0 0 1-2.25-2.25l3.276-3.276a4.5 4.5 0 0 0-6.336 4.486c.049.58.025 1.194-.14 1.743"/></svg>
+                  Tools
+                </a>
+              </div>
+
+              <div class="dash-sidebar-footer">
+                {% if current_user.is_admin %}
+                  <a class="dash-nav-link mb-1 {% if p == url_for('main.admin_settings') or p == url_for('main.admin_users') %}active{% endif %}" href="{{ url_for('main.admin_settings') }}">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.248a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+                    Settings
+                  </a>
+                {% endif %}
+                <div class="dash-sidebar-user">{{ current_user.username }}</div>
+                <div class="d-flex gap-2 w-100">
+                  <button id="theme-toggle" class="btn btn-outline-secondary btn-sm flex-grow-1" type="button" title="Toggle theme">
+                    <svg id="theme-icon-sun" class="d-none" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                    <svg id="theme-icon-moon" class="d-none" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                  </button>
+                  <button id="notification-bell" class="btn btn-outline-secondary btn-sm position-relative" type="button" title="Health alerts" data-bs-toggle="modal" data-bs-target="#healthAlertsModal">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span id="alert-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" style="font-size:0.6rem">0</span>
+                  </button>
+                </div>
+                <a class="btn btn-outline-secondary btn-sm w-100" href="{{ url_for('main.logout') }}">Logout</a>
+              </div>
+            </div>
+          </aside>
+        {% endif %}
+
+        <section class="dash-main">
+          <div class="dash-main-inner">
+            {% if not show_sidebar %}
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <a class="d-flex align-items-center gap-2 text-decoration-none" href="{{ url_for('main.login') }}">
+                  <img src="{{ url_for('main.numeto_icon') }}" alt="Numeto" style="height: 22px; width: auto;" />
+                  <span class="fw-semibold">IT Tools</span>
+                </a>
+                <div class="d-flex gap-2">
+                  <button id="theme-toggle" class="btn btn-outline-secondary btn-sm" type="button">Theme</button>
+                  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.login') }}">Login</a>
+                </div>
+              </div>
+            {% endif %}
+
+            {% if current_user.is_authenticated %}
+              <div class="global-search-top-wrap mb-3">
+                <button id="global-search-btn" data-global-search-trigger="1" class="btn global-search-top-btn" type="button" title="Search (Ctrl+K)">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <span>Search tools, pages, domains...</span>
+                  <span class="global-search-kbd">Ctrl+K</span>
+                </button>
+              </div>
+            {% endif %}
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <div class="mb-3">
+                  {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} mb-2" role="alert">{{ message }}</div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            <div class="{% if not full_bleed %}dash-container{% endif %}">
+              {{ self.content() }}
+            </div>
+          </div>
+        </section>
+      </div>
+    {% else %}
+      <main class="container-fluid {% if embed %}p-2{% elif full_bleed %}p-0{% else %}py-4 px-2 px-lg-3{% endif %}">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="mb-3">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }} mb-2" role="alert">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <div class="{% if not embed and not full_bleed %}app-container{% endif %}">
+          {{ self.content() }}
+        </div>
+      </main>
+    {% endif %}
+
+    {% if False %}{% block content %}{% endblock %}{% endif %}
+
+    <div class="modal fade domain-report-modal" id="domainReportModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-xxl modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="domainReportModalTitle">Domain report</h5>
+            <div class="d-flex align-items-center gap-2 ms-auto me-2">
+              <button class="btn btn-sm btn-outline-secondary export-pdf-btn" type="button" title="Save as PDF">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                PDF
+              </button>
+            </div>
+            <button type="button" class="btn-close domain-report-modal-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-0">
+            <iframe id="domainReportModalIframe" title="Domain report" style="border: 0; width: 100%; height: 100%;" src="about:blank"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tool results modal -->
+    <div class="modal fade" id="toolResultModal" tabindex="-1" aria-labelledby="toolResultModalTitle" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="toolResultModalTitle">Result</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="toolResultModalBody"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tool quick-open modal (opened from global search) -->
+    <div class="modal fade" id="toolQuickOpenModal" tabindex="-1" aria-labelledby="toolQuickOpenTitle" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="toolQuickOpenTitle">Tool</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body quick-open-modal-body p-0">
+            <iframe id="toolQuickOpenIframe" class="tool-quick-open-iframe" title="Tool quick open" src="about:blank"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer" style="z-index:1090"></div>
+
+    <!-- Global search modal (Ctrl+K) -->
+    <div class="modal fade" id="globalSearchModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-body p-2">
+            <input type="text" class="form-control form-control-lg border-0 shadow-none" id="globalSearchInput" placeholder="Search pages, tools, domains…" autocomplete="off" />
+            <div id="globalSearchResults" class="mt-1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Health alerts dropdown (notification bell) -->
+    <div class="modal fade" id="healthAlertsModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Health Alerts</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="healthAlertsBody">
+            <div class="text-secondary">Loading…</div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-sm btn-outline-secondary" id="ackAllAlerts" type="button">Mark all read</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+    <script src="{{ url_for('static', filename='app.js', v=config.get('ASSET_VERSION', 1)) }}"></script>
+  </body>
+</html>

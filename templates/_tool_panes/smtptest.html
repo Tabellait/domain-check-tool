@@ -1,0 +1,15 @@
+<form id="smtptest-form" class="d-flex gap-2 align-items-end" autocomplete="off">
+  <div class="flex-grow-1">
+    <label class="form-label mb-1">Mail server</label>
+    <input id="smtptest-host" class="form-control" placeholder="mail.example.com" />
+  </div>
+  <div>
+    <label class="form-label mb-1">Port</label>
+    <select id="smtptest-port" class="form-select" style="width: 5.5rem;">
+      <option value="587" selected>587</option>
+      <option value="25">25</option>
+      <option value="465">465</option>
+    </select>
+  </div>
+  <button id="smtptest-btn" class="btn btn-outline-secondary" type="submit">Test</button>
+</form>

@@ -1,0 +1,738 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-2">
+    <div class="d-flex align-items-center gap-2">
+      <h1 class="h5 mb-0">Domains</h1>
+      <nav aria-label="breadcrumb" class="mb-0">
+        <ol class="breadcrumb mb-0 small">
+          <li class="breadcrumb-item"><a href="{{ url_for('main.domains') }}">Dashboard</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Domains</li>
+        </ol>
+      </nav>
+    </div>
+    <button class="btn btn-sm btn-outline-secondary d-none" id="domains-reset-layout" title="Reset layout to default">Reset layout</button>
+  </div>
+
+  <div class="tools-grid mb-3" id="domains-grid">
+    {# ── Stat tiles ─────────────────────────────────────────── #}
+    {% set s = stats or {} %}
+    <div class="tools-grid-item tool-full" data-tool-id="stat-tiles">
+      <div class="card border-0 shadow-sm tool-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="tool-drag-handle" title="Drag to reorder">⠿</span>
+              <span class="tool-icon-badge" style="color: #3b82f6;">
+                <svg class="tool-icon" viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+              </span>
+              <div class="fw-semibold">Overview</div>
+            </div>
+            <button class="tool-resize-btn" title="Toggle size" data-tool-id="stat-tiles">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+          </div>
+          <div class="tool-card-desc" style="color: #3b82f6;">Domain health summary at a glance</div>
+          <div class="row g-3 mt-1">
+            <div class="col-6 col-md">
+              <a class="text-decoration-none" href="{{ url_for('main.domains_all', health='ok') }}">
+                <div class="card border-0 shadow-sm dash-metric stat-tile">
+                  <div class="card-body py-3 px-3">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                      <div class="text-secondary">OK</div>
+                      <svg class="stat-icon text-success" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                    </div>
+                    <div class="h4 mb-0 text-success">{{ s.get('ok', 0) }}</div>
+                  </div>
+                </div>
+              </a>
+            </div>
+            <div class="col-6 col-md">
+              <a class="text-decoration-none" href="{{ url_for('main.domains_all', health='attention') }}">
+                <div class="card border-0 shadow-sm dash-metric stat-tile">
+                  <div class="card-body py-3 px-3">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                      <div class="text-secondary">Attention</div>
+                      <svg class="stat-icon text-danger" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/></svg>
+                    </div>
+                    <div class="h4 mb-0 text-danger">{{ s.get('attention', 0) }}</div>
+                  </div>
+                </div>
+              </a>
+            </div>
+            <div class="col-6 col-md">
+              <a class="text-decoration-none" href="{{ url_for('main.domains_all', health='warn') }}">
+                <div class="card border-0 shadow-sm dash-metric stat-tile">
+                  <div class="card-body py-3 px-3">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                      <div class="text-secondary">Review</div>
+                      <svg class="stat-icon text-warning" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"/></svg>
+                    </div>
+                    <div class="h4 mb-0 text-warning">{{ s.get('warn', 0) }}</div>
+                  </div>
+                </div>
+              </a>
+            </div>
+            <div class="col-6 col-md">
+              <a class="text-decoration-none" href="{{ url_for('main.domains_all', status='not_checked') }}">
+                <div class="card border-0 shadow-sm dash-metric stat-tile">
+                  <div class="card-body py-3 px-3">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                      <div class="text-secondary">Not checked</div>
+                      <svg class="stat-icon text-secondary" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                    </div>
+                    <div class="h4 mb-0 text-body-secondary">{{ s.get('not_checked', 0) }}</div>
+                  </div>
+                </div>
+              </a>
+            </div>
+            <div class="col-6 col-md">
+              <a class="text-decoration-none" href="{{ url_for('main.domains_all') }}">
+                <div class="card border-0 shadow-sm dash-metric stat-tile">
+                  <div class="card-body py-3 px-3">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                      <div class="text-secondary">Total</div>
+                      <svg class="stat-icon text-body-secondary" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25a2.25 2.25 0 0 1-2.25-2.25v-2.25Z"/></svg>
+                    </div>
+                    <div class="h4 mb-0 text-body">{{ s.get('total', 0) }}</div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# ── Active / Last run ──────────────────────────────────── #}
+    {% if active_run or last_run %}
+    <div class="tools-grid-item tool-full" data-tool-id="last-run">
+      <div class="card border-0 shadow-sm tool-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="tool-drag-handle" title="Drag to reorder">⠿</span>
+              <span class="tool-icon-badge" style="color: #22c55e;">
+                <svg class="tool-icon" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </span>
+              <div class="fw-semibold">Last Check</div>
+            </div>
+            <button class="tool-resize-btn" title="Toggle size" data-tool-id="last-run">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+          </div>
+          <div class="tool-card-desc" style="color: #22c55e;">Most recent bulk check run status</div>
+          {% if active_run %}
+            {% set total = active_run.domains_total or 0 %}
+            {% set done = (active_run.domains_ok + active_run.domains_error) %}
+            {% if total > 0 %}{% set pct = ((done * 100) // total) %}{% else %}{% set pct = 0 %}{% endif %}
+            <div class="dash-run-card mt-2" data-active-run-api="{{ url_for('main.api_active_run') }}">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="badge text-bg-warning">Running</span>
+                  <span class="fw-semibold">Run #{{ active_run.id }}</span>
+                  <span class="text-secondary small d-none d-md-inline">{{ active_run.source }} — started {{ active_run.started_at|prague_dt('%Y-%m-%d %H:%M:%S') }}</span>
+                </div>
+                <div class="d-flex gap-2">
+                  <a class="btn btn-sm btn-outline-secondary" id="active-run-view-results" href="{{ url_for('main.bulk_run_detail', run_id=active_run.id) }}">View results</a>
+                  <a class="btn btn-sm btn-outline-info" id="active-run-csv" href="{{ url_for('main.bulk_run_csv', run_id=active_run.id) }}">CSV</a>
+                </div>
+              </div>
+              <div class="progress mb-2" role="progressbar" aria-label="Check progress" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar" id="active-run-progress-bar" data-progress-pct="{{ pct }}"></div>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <span class="badge text-bg-secondary" id="active-run-total">Total: {{ total }}</span>
+                <span class="badge text-bg-success" id="active-run-done">Done: {{ done }}</span>
+                <span class="badge text-bg-danger" id="active-run-failed">Failed: {{ active_run.domains_error }}</span>
+                <span class="badge text-bg-warning" id="active-run-status">{{ pct }}%</span>
+              </div>
+            </div>
+          {% elif last_run %}
+            {% set total = last_run.domains_total or 0 %}
+            {% set done = (last_run.domains_ok + last_run.domains_error) %}
+            <div class="d-flex align-items-center justify-content-between mt-2">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                {% if last_run.status == 'ok' %}
+                  <span class="badge text-bg-success">Completed</span>
+                {% elif last_run.status == 'error' %}
+                  <span class="badge text-bg-danger">Failed</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">{{ last_run.status }}</span>
+                {% endif %}
+                <span class="fw-semibold">Last check — Run #{{ last_run.id }}</span>
+                <span class="text-secondary small d-none d-md-inline">{{ last_run.source }} — {% if last_run.finished_at %}{{ last_run.finished_at|prague_dt('%Y-%m-%d %H:%M:%S') }}{% else %}—{% endif %}</span>
+                <span class="badge text-bg-secondary">{{ total }} domains</span>
+                <span class="badge text-bg-success">{{ done }} done</span>
+                {% if last_run.domains_error > 0 %}
+                  <span class="badge text-bg-danger">{{ last_run.domains_error }} failed</span>
+                {% endif %}
+              </div>
+              <div class="d-flex gap-2 flex-shrink-0">
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.bulk_run_detail', run_id=last_run.id) }}">View results</a>
+                <a class="btn btn-sm btn-outline-info" href="{{ url_for('main.bulk_run_csv', run_id=last_run.id) }}">CSV</a>
+              </div>
+            </div>
+            {% if last_run.error %}
+              <div class="alert alert-danger mt-2 mb-0 py-1 px-2 small">{{ last_run.error }}</div>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {# ── Add domain ──────────────────────────────────────────── #}
+    <div class="tools-grid-item" data-tool-id="add-domain">
+      <div class="card border-0 shadow-sm tool-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="tool-drag-handle" title="Drag to reorder">⠿</span>
+              <span class="tool-icon-badge" style="color: #6366f1;">
+                <svg class="tool-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+              </span>
+              <div class="fw-semibold">Add domain</div>
+            </div>
+            <button class="tool-resize-btn" title="Toggle size" data-tool-id="add-domain">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+          </div>
+          <div class="tool-card-desc" style="color: #6366f1;">Register a new domain for monitoring</div>
+          <form method="post" action="{{ url_for('main.domains') }}" class="d-flex gap-2 align-items-end">
+            {{ form.hidden_tag() }}
+            <input type="hidden" name="next" value="{{ request.full_path }}" />
+            <div class="flex-grow-1">
+              {{ form.domain(class_='form-control form-control-sm', placeholder='example.com') }}
+            </div>
+            <button class="btn btn-sm btn-primary" type="submit">Add</button>
+          </form>
+          <div class="text-secondary small mt-2">Paste a full URL and it will be normalized.</div>
+        </div>
+      </div>
+    </div>
+
+    {# ── Import domains ──────────────────────────────────────── #}
+    <div class="tools-grid-item" data-tool-id="import-domains">
+      <div class="card border-0 shadow-sm tool-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="tool-drag-handle" title="Drag to reorder">⠿</span>
+              <span class="tool-icon-badge" style="color: #0ea5e9;">
+                <svg class="tool-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </span>
+              <div class="fw-semibold">Import domains</div>
+            </div>
+            <button class="tool-resize-btn" title="Toggle size" data-tool-id="import-domains">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+          </div>
+          <div class="tool-card-desc" style="color: #0ea5e9;">Bulk import from a text file</div>
+          <form method="post" action="{{ url_for('main.import_domains') }}" enctype="multipart/form-data" class="d-flex gap-2 align-items-end">
+            {{ import_form.hidden_tag() }}
+            <input type="hidden" name="next" value="{{ request.full_path }}" />
+            <div class="flex-grow-1">
+              {{ import_form.file(class_='form-control form-control-sm') }}
+            </div>
+            <button class="btn btn-sm btn-primary" type="submit">Import</button>
+          </form>
+          <div class="text-secondary small mt-2">Upload a <code>.txt</code> file with one domain per line.</div>
+        </div>
+      </div>
+    </div>
+
+    {# ── Quick check ─────────────────────────────────────────── #}
+    <div class="tools-grid-item" data-tool-id="quick-check">
+      <div class="card border-0 shadow-sm tool-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="tool-drag-handle" title="Drag to reorder">⠿</span>
+              <span class="tool-icon-badge" style="color: #14b8a6;">
+                <svg class="tool-icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </span>
+              <div class="fw-semibold">Quick check</div>
+            </div>
+            <button class="tool-resize-btn" title="Toggle size" data-tool-id="quick-check">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+          </div>
+          <div class="tool-card-desc" style="color: #14b8a6;">Run a one-off domain health check</div>
+          <form method="post" action="{{ url_for('main.manual_check') }}" class="d-flex gap-2 align-items-end">
+            {{ manual_form.hidden_tag() }}
+            <div class="flex-grow-1">
+              {{ manual_form.domain(class_='form-control form-control-sm', placeholder='example.com') }}
+            </div>
+            <button class="btn btn-sm btn-info text-white" type="submit">Check</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    {# ── Domain Tags (admin only) ────────────────────────────── #}
+    {% if current_user.is_admin %}
+    <div class="tools-grid-item" data-tool-id="create-tag">
+      <div class="card border-0 shadow-sm tool-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="tool-drag-handle" title="Drag to reorder">⠿</span>
+              <span class="tool-icon-badge" style="color: #f59e0b;">
+                <svg class="tool-icon" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+              </span>
+              <div class="fw-semibold">Create tag</div>
+            </div>
+            <button class="tool-resize-btn" title="Toggle size" data-tool-id="create-tag">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+          </div>
+          <div class="tool-card-desc" style="color: #f59e0b;">Group domains by client, project, or category</div>
+          <div class="d-flex gap-2 align-items-end">
+            <input type="text" id="tag-name" class="form-control form-control-sm" placeholder="Tag name" maxlength="64" />
+            <input type="color" id="tag-color" class="form-control form-control-sm form-control-color" value="#6366f1" style="width:3rem;padding:0.2rem" />
+            <button id="tag-create-btn" class="btn btn-sm btn-primary text-nowrap" type="button">Create</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tools-grid-item" data-tool-id="tags-list-card">
+      <div class="card border-0 shadow-sm tool-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="tool-drag-handle" title="Drag to reorder">⠿</span>
+              <span class="tool-icon-badge" style="color: #f59e0b;">
+                <svg class="tool-icon" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+              </span>
+              <div class="fw-semibold">Tags</div>
+            </div>
+            <button class="tool-resize-btn" title="Toggle size" data-tool-id="tags-list-card">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+          </div>
+          <div class="tool-card-desc" style="color: #f59e0b;">Manage your domain tags</div>
+          <div id="tags-list"><div class="text-secondary small">Loading…</div></div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {# ── Schedule (admin only) ─────────────────────────────── #}
+    {% if schedule_form and current_user.is_admin %}
+    <div class="tools-grid-item" data-tool-id="scheduled-checks">
+      <div class="card border-0 shadow-sm tool-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="tool-drag-handle" title="Drag to reorder">⠿</span>
+              <span class="tool-icon-badge" style="color: #8b5cf6;">
+                <svg class="tool-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+              <div class="fw-semibold">Scheduled Checks</div>
+            </div>
+            <button class="tool-resize-btn" title="Toggle size" data-tool-id="scheduled-checks">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+          </div>
+          <div class="tool-card-desc" style="color: #8b5cf6;">Configure automated domain monitoring</div>
+          <form method="post" action="{{ url_for('main.admin_schedule') }}" class="vstack gap-2">
+            {{ schedule_form.hidden_tag() }}
+            <div class="form-check">
+              {{ schedule_form.schedule_enabled(class_='form-check-input') }}
+              <label class="form-check-label">{{ schedule_form.schedule_enabled.label.text }}</label>
+            </div>
+            <div>
+              <label class="form-label">{{ schedule_form.schedule_interval_minutes.label.text }}</label>
+              {{ schedule_form.schedule_interval_minutes(class_='form-control form-control-sm') }}
+              <div class="form-text">Minimum 5 minutes.</div>
+            </div>
+            <button class="btn btn-outline-secondary btn-sm" type="submit">Save schedule</button>
+          </form>
+          {% if schedule_action_form %}
+            <form method="post" action="{{ url_for('main.admin_schedule_run_now') }}" class="mt-2">
+              {{ schedule_action_form.hidden_tag() }}
+              <button class="btn btn-outline-info btn-sm" type="submit">Run scheduled check now</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="tools-grid-item" data-tool-id="recent-runs">
+      <div class="card border-0 shadow-sm tool-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="tool-drag-handle" title="Drag to reorder">⠿</span>
+              <span class="tool-icon-badge" style="color: #8b5cf6;">
+                <svg class="tool-icon" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </span>
+              <div class="fw-semibold">Recent runs</div>
+            </div>
+            <button class="tool-resize-btn" title="Toggle size" data-tool-id="recent-runs">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+          </div>
+          <div class="tool-card-desc" style="color: #8b5cf6;">Scheduled check run history</div>
+          {% if not scheduler_runs %}
+            <div class="text-secondary small">No scheduled run history yet.</div>
+          {% else %}
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead><tr><th>Started</th><th>Source</th><th>Status</th><th>Checked</th><th>Errors</th></tr></thead>
+                <tbody>
+                  {% for r in scheduler_runs %}
+                  <tr>
+                    <td class="text-secondary small">
+                      <a class="link-body-emphasis text-decoration-none" href="{{ url_for('main.admin_schedule_run_detail', run_id=r.id) }}">{{ r.started_at|prague_dt('%Y-%m-%d %H:%M:%S') }}</a>
+                    </td>
+                    <td><span class="badge text-bg-secondary">{{ r.source }}</span></td>
+                    <td>
+                      {% if r.status == 'ok' %}<span class="badge text-bg-success">OK</span>
+                      {% elif r.status == 'error' %}<span class="badge text-bg-danger">Error</span>
+                      {% else %}<span class="badge text-bg-secondary">{{ r.status }}</span>{% endif %}
+                    </td>
+                    <td class="text-secondary small">{{ (r.domains_ok + r.domains_error) }}/{{ r.domains_total }}</td>
+                    <td class="text-secondary small">{{ r.domains_error }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {# ── Domains table ─────────────────────────────────────── #}
+    <div class="tools-grid-item tool-full" data-tool-id="domains-table">
+      <div class="card border-0 shadow-sm tool-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="tool-drag-handle" title="Drag to reorder">⠿</span>
+              <span class="tool-icon-badge" style="color: #10b981;">
+                <svg class="tool-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              </span>
+              <div class="fw-semibold">Domains</div>
+            </div>
+            <button class="tool-resize-btn" title="Toggle size" data-tool-id="domains-table">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+          </div>
+          <div class="tool-card-desc" style="color: #10b981;">Filter, inspect, and manage all monitored domains</div>
+
+          <form method="get" action="{{ url_for('main.domains_all') }}" class="row g-2 align-items-end mb-3 domains-all-filters">
+            <div class="col-12 col-md-3">
+              <label class="form-label small mb-1">Search</label>
+              <input class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Search domains..." />
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small mb-1">Status</label>
+              <select class="form-select form-select-sm" name="status">
+                <option value="" {% if not status %}selected{% endif %}>Any</option>
+                <option value="ok" {% if status == 'ok' %}selected{% endif %}>OK</option>
+                <option value="error" {% if status == 'error' %}selected{% endif %}>Error</option>
+                <option value="not_checked" {% if status == 'not_checked' %}selected{% endif %}>Not checked</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small mb-1">Health</label>
+              <select class="form-select form-select-sm" name="health">
+                <option value="" {% if not health %}selected{% endif %}>Any</option>
+                <option value="ok" {% if health == 'ok' %}selected{% endif %}>OK</option>
+                <option value="warn" {% if health == 'warn' %}selected{% endif %}>Review</option>
+                <option value="attention" {% if health == 'attention' %}selected{% endif %}>Attention</option>
+                <option value="unknown" {% if health == 'unknown' %}selected{% endif %}>Unknown</option>
+              </select>
+            </div>
+            <input type="hidden" name="sort" value="{{ sort }}" />
+            <input type="hidden" name="dir" value="{{ direction }}" />
+            <div class="col-12 col-md-auto">
+              <button class="btn btn-sm btn-outline-info" type="submit">Apply</button>
+              <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#domainsAllAdvanced" aria-expanded="false" aria-controls="domainsAllAdvanced">More filters</button>
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.domains_all') }}">Reset</a>
+            </div>
+
+            {% set adv_on = (mx or spf or dmarc or dnsbl or domainbl or tls) %}
+            <div class="collapse {% if adv_on %}show{% endif %}" id="domainsAllAdvanced">
+              <div class="row g-2 align-items-end mt-1">
+                <div class="col-6 col-md-2">
+                  <label class="form-label small mb-1">MX</label>
+                  <select class="form-select form-select-sm" name="mx">
+                    <option value="" {% if not mx %}selected{% endif %}>Any</option>
+                    <option value="yes" {% if mx == 'yes' %}selected{% endif %}>Yes</option>
+                    <option value="no" {% if mx == 'no' %}selected{% endif %}>No</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label small mb-1">SPF</label>
+                  <select class="form-select form-select-sm" name="spf">
+                    <option value="" {% if not spf %}selected{% endif %}>Any</option>
+                    <option value="yes" {% if spf == 'yes' %}selected{% endif %}>Yes</option>
+                    <option value="no" {% if spf == 'no' %}selected{% endif %}>No</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label small mb-1">DMARC</label>
+                  <select class="form-select form-select-sm" name="dmarc">
+                    <option value="" {% if not dmarc %}selected{% endif %}>Any</option>
+                    <option value="yes" {% if dmarc == 'yes' %}selected{% endif %}>Yes</option>
+                    <option value="no" {% if dmarc == 'no' %}selected{% endif %}>No</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label small mb-1">DNSBL</label>
+                  <select class="form-select form-select-sm" name="dnsbl">
+                    <option value="" {% if not dnsbl %}selected{% endif %}>Any</option>
+                    <option value="clean" {% if dnsbl == 'clean' %}selected{% endif %}>Clean</option>
+                    <option value="listed" {% if dnsbl == 'listed' %}selected{% endif %}>Listed</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label small mb-1">DomainBL</label>
+                  <select class="form-select form-select-sm" name="domainbl">
+                    <option value="" {% if not domainbl %}selected{% endif %}>Any</option>
+                    <option value="clean" {% if domainbl == 'clean' %}selected{% endif %}>Clean</option>
+                    <option value="listed" {% if domainbl == 'listed' %}selected{% endif %}>Listed</option>
+                    <option value="unknown" {% if domainbl == 'unknown' %}selected{% endif %}>—</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label small mb-1">TLS</label>
+                  <select class="form-select form-select-sm" name="tls">
+                    <option value="" {% if not tls %}selected{% endif %}>Any</option>
+                    <option value="ok" {% if tls == 'ok' %}selected{% endif %}>OK</option>
+                    <option value="error" {% if tls == 'error' %}selected{% endif %}>Error</option>
+                    <option value="na" {% if tls == 'na' %}selected{% endif %}>—</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          {% if not rows %}
+            <div class="text-secondary">No domains yet.</div>
+          {% else %}
+            {% set next_dir = 'desc' if direction == 'asc' else 'asc' %}
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+              <div class="text-secondary small"><span id="bulk-selected-count">0</span> selected · {{ rows|length }} shown</div>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <form id="bulk-delete-form" method="post" action="{{ url_for('main.delete_domains_bulk') }}" class="m-0" onsubmit="return confirm('Remove selected domains?');">
+                  {{ form.csrf_token }}
+                  <input type="hidden" name="next" value="{{ request.full_path }}" />
+                </form>
+                <button id="bulk-delete-btn" class="btn btn-sm btn-outline-danger text-nowrap" type="submit" form="bulk-delete-form" disabled>Remove selected</button>
+                <form id="bulk-check-form" method="post" action="{{ url_for('main.run_checks') }}" class="m-0">
+                  {{ form.csrf_token }}
+                  <input type="hidden" name="next" value="{{ request.full_path }}" />
+                </form>
+                <button id="bulk-check-btn" class="btn btn-sm btn-outline-info text-nowrap" type="submit" form="bulk-check-form" disabled>Run checks</button>
+                <button id="bulk-export-btn" class="btn btn-sm btn-outline-secondary text-nowrap" type="button">Export CSV</button>
+              </div>
+            </div>
+            <div class="text-secondary small mb-2" id="bulk-help-text">Select one or more domains to enable bulk actions.</div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0 table-sticky-header">
+                <thead>
+                  <tr>
+                    <th style="width: 2rem;"><input id="domains-select-all" class="form-check-input" type="checkbox" aria-label="Select all domains"></th>
+                    <th><a class="link-secondary" href="{{ url_for('main.domains_all', q=q, status=status, health=health, mx=mx, spf=spf, dmarc=dmarc, dnsbl=dnsbl, domainbl=domainbl, tls=tls, sort='domain', dir=(next_dir if sort=='domain' else 'asc')) }}">Domain</a></th>
+                    <th><a class="link-secondary" href="{{ url_for('main.domains_all', q=q, status=status, health=health, mx=mx, spf=spf, dmarc=dmarc, dnsbl=dnsbl, domainbl=domainbl, tls=tls, sort='status', dir=(next_dir if sort=='status' else 'asc')) }}">Status</a></th>
+                    <th><a class="link-secondary" href="{{ url_for('main.domains_all', q=q, status=status, health=health, mx=mx, spf=spf, dmarc=dmarc, dnsbl=dnsbl, domainbl=domainbl, tls=tls, sort='health', dir=(next_dir if sort=='health' else 'asc')) }}">Health</a></th>
+                    <th><a class="link-secondary" href="{{ url_for('main.domains_all', q=q, status=status, health=health, mx=mx, spf=spf, dmarc=dmarc, dnsbl=dnsbl, domainbl=domainbl, tls=tls, sort='mx', dir=(next_dir if sort=='mx' else 'asc')) }}">MX</a></th>
+                    <th><a class="link-secondary" href="{{ url_for('main.domains_all', q=q, status=status, health=health, mx=mx, spf=spf, dmarc=dmarc, dnsbl=dnsbl, domainbl=domainbl, tls=tls, sort='spf', dir=(next_dir if sort=='spf' else 'asc')) }}">SPF</a></th>
+                    <th><a class="link-secondary" href="{{ url_for('main.domains_all', q=q, status=status, health=health, mx=mx, spf=spf, dmarc=dmarc, dnsbl=dnsbl, domainbl=domainbl, tls=tls, sort='dmarc', dir=(next_dir if sort=='dmarc' else 'asc')) }}">DMARC</a></th>
+                    <th><a class="link-secondary" href="{{ url_for('main.domains_all', q=q, status=status, health=health, mx=mx, spf=spf, dmarc=dmarc, dnsbl=dnsbl, domainbl=domainbl, tls=tls, sort='dnsbl', dir=(next_dir if sort=='dnsbl' else 'asc')) }}">DNSBL</a></th>
+                    <th><a class="link-secondary" href="{{ url_for('main.domains_all', q=q, status=status, health=health, mx=mx, spf=spf, dmarc=dmarc, dnsbl=dnsbl, domainbl=domainbl, tls=tls, sort='domainbl', dir=(next_dir if sort=='domainbl' else 'asc')) }}">DomainBL</a></th>
+                    <th><a class="link-secondary" href="{{ url_for('main.domains_all', q=q, status=status, health=health, mx=mx, spf=spf, dmarc=dmarc, dnsbl=dnsbl, domainbl=domainbl, tls=tls, sort='tls', dir=(next_dir if sort=='tls' else 'asc')) }}">TLS</a></th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for r in rows %}
+                    {% set d = r.domain %}
+                    {% set run = r.run %}
+                    {% set s = r.summary or {} %}
+                    <tr>
+                      <td><input class="form-check-input domain-select" type="checkbox" value="{{ d.id }}" aria-label="Select {{ d.name }}"></td>
+                      <td>
+                        {% if r.run_id %}
+                          <a class="link-body-emphasis text-decoration-none" href="#" data-report-url="{{ url_for('main.run_detail', run_id=r.run_id, embed=1, next=request.full_path) }}" data-domain="{{ d.name }}">
+                            <div class="fw-semibold">{{ d.name }}</div>
+                          </a>
+                        {% else %}
+                          <a class="link-body-emphasis text-decoration-none" href="#" data-report-url="{{ url_for('main.domain_detail', domain_id=d.id, embed=1, next=request.full_path) }}" data-domain="{{ d.name }}">
+                            <div class="fw-semibold">{{ d.name }}</div>
+                          </a>
+                        {% endif %}
+                        <div class="text-secondary small">Added {{ d.created_at|prague_dt('%Y-%m-%d %H:%M') }}</div>
+                      </td>
+                      <td>
+                        {% if not run %}
+                          <span class="badge text-bg-secondary">Not checked</span>
+                        {% else %}
+                          {% if run.status == 'ok' %}
+                            <span class="badge text-bg-success">OK</span>
+                          {% elif run.status == 'running' %}
+                            <span class="badge text-bg-warning">Running</span>
+                          {% else %}
+                            <span class="badge text-bg-danger">{{ run.status }}</span>
+                          {% endif %}
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if r.health == 'ok' %}
+                          <span class="badge text-bg-success">OK</span>
+                        {% elif r.health == 'warn' %}
+                          <span class="badge text-bg-warning">Review</span>
+                        {% elif r.health == 'unknown' %}
+                          <span class="badge text-bg-secondary">Unknown</span>
+                        {% else %}
+                          <span class="badge text-bg-warning">Attention</span>
+                        {% endif %}
+                      </td>
+                      <td>{% if s.get('has_mx') %}<span class="badge text-bg-success">Yes</span>{% else %}<span class="badge text-bg-danger">No</span>{% endif %}</td>
+                      <td>{% if s.get('has_spf') %}<span class="badge text-bg-success">Yes</span>{% else %}<span class="badge text-bg-danger">No</span>{% endif %}</td>
+                      <td>{% if s.get('has_dmarc') %}<span class="badge text-bg-success">Yes</span>{% else %}<span class="badge text-bg-warning">No</span>{% endif %}</td>
+                      <td>{% if s.get('a_or_aaaa_listed') or s.get('mx_listed') %}<span class="badge text-bg-danger">Listed</span>{% else %}<span class="badge text-bg-success">Clean</span>{% endif %}</td>
+                      <td>
+                        {% if s.get('domain_listed') is true %}<span class="badge text-bg-danger">Listed</span>
+                        {% elif s.get('domain_listed') is false %}<span class="badge text-bg-success">Clean</span>
+                        {% else %}<span class="badge text-bg-secondary">—</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if s.get('tls_supported') %}
+                          {% if s.get('tls_ok') %}<span class="badge text-bg-success">OK</span>
+                          {% else %}<span class="badge text-bg-danger">Error</span>
+                          {% endif %}
+                        {% else %}
+                          <span class="badge text-bg-secondary">—</span>
+                        {% endif %}
+                      </td>
+                      <td class="text-end">
+                        <div class="d-flex justify-content-end gap-2">
+                          <button class="btn btn-sm btn-outline-info domain-history-btn" data-domain-id="{{ d.id }}" data-domain="{{ d.name }}" title="Check history">History</button>
+                          {% if r.run_id %}
+                            <a class="btn btn-sm btn-outline-secondary" href="#" data-report-url="{{ url_for('main.run_detail', run_id=r.run_id, embed=1, next=request.full_path) }}" data-domain="{{ d.name }}">Details</a>
+                          {% else %}
+                            <a class="btn btn-sm btn-outline-secondary" href="#" data-report-url="{{ url_for('main.domain_detail', domain_id=d.id, embed=1, next=request.full_path) }}" data-domain="{{ d.name }}">Details</a>
+                          {% endif %}
+                          <form method="post" action="{{ url_for('main.delete_domain', domain_id=d.id) }}" class="m-0" onsubmit="return confirm('Remove this domain?');">
+                            {{ form.csrf_token }}
+                            <input type="hidden" name="next" value="{{ request.full_path }}" />
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {# ── Quick check history ───────────────────────────────── #}
+    <div class="tools-grid-item tool-full" data-tool-id="quick-check-history" id="quick-check-history">
+      <div class="card border-0 shadow-sm tool-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="tool-drag-handle" title="Drag to reorder">⠿</span>
+              <span class="tool-icon-badge" style="color: #ec4899;">
+                <svg class="tool-icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              </span>
+              <div class="fw-semibold">Quick check history</div>
+              <span class="badge text-bg-secondary">{{ quick_checks|length }}</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <input id="quick-check-filter" class="form-control form-control-sm" placeholder="Filter…" style="max-width: 14rem;" />
+              <button class="tool-resize-btn" title="Toggle size" data-tool-id="quick-check-history">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="tool-card-desc" style="color: #ec4899;">Results from one-off domain health checks</div>
+
+          {% if not quick_checks %}
+            <div class="text-secondary small py-3 text-center">No quick checks yet. Use the Quick check form above.</div>
+          {% else %}
+            <div class="saved-list-scroll">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 table-sm">
+                  <thead>
+                    <tr>
+                      <th>Domain</th>
+                      <th>Status</th>
+                      <th>Findings</th>
+                      <th class="text-end">Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for row in (quick_check_rows or []) %}
+                      {% set qc = row.qc %}
+                      {% set rs = row.summary or {} %}
+                      <tr>
+                        <td>
+                          <a class="link-body-emphasis text-decoration-none" href="#" data-report-url="{{ url_for('main.quick_check_detail', qc_id=qc.id, embed=1, next=request.full_path) }}" data-domain="{{ qc.domain }}">
+                            <span class="fw-semibold">{{ qc.domain }}</span>
+                          </a>
+                        </td>
+                        <td>
+                          {% if qc.status == 'ok' %}
+                            <span class="badge text-bg-success">OK</span>
+                          {% else %}
+                            <span class="badge text-bg-danger">Error</span>
+                          {% endif %}
+                        </td>
+                        <td>
+                          <div class="d-flex flex-wrap gap-1">
+                            {% if row.overall == 'ok' %}
+                              <span class="badge text-bg-success">All clear</span>
+                            {% elif row.overall == 'warn' %}
+                              <span class="badge text-bg-warning">Review</span>
+                            {% elif row.overall == 'attention' %}
+                              <span class="badge text-bg-danger">Attention</span>
+                            {% endif %}
+                            {% if rs.get('has_mx') is false %}
+                              <span class="badge text-bg-danger">No MX</span>
+                            {% endif %}
+                            {% if rs.get('has_spf') is false %}
+                              <span class="badge text-bg-danger">No SPF</span>
+                            {% endif %}
+                            {% if rs.get('has_dmarc') is false %}
+                              <span class="badge text-bg-warning">No DMARC</span>
+                            {% endif %}
+                            {% if rs.get('dnsbl') == 'bad' %}
+                              <span class="badge text-bg-danger">DNSBL</span>
+                            {% endif %}
+                            {% if rs.get('domainbl') == 'bad' %}
+                              <span class="badge text-bg-danger">DomainBL</span>
+                            {% endif %}
+                            {% if rs.get('tls') == 'bad' %}
+                              <span class="badge text-bg-danger">TLS</span>
+                            {% elif rs.get('tls') == 'warn' %}
+                              <span class="badge text-bg-warning">TLS</span>
+                            {% endif %}
+                          </div>
+                        </td>
+                        <td class="text-end text-secondary small text-nowrap">{{ qc.created_at|prague_dt('%m-%d %H:%M') }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

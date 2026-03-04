@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="dash-header">
+    <div class="d-flex align-items-center justify-content-between">
+      <div>
+        <div class="dash-title">Tools</div>
+        <div class="text-secondary small">Sysadmin toolbox — star your favorites to pin them on the Dashboard.</div>
+      </div>
+      <button class="btn btn-sm btn-outline-secondary" id="tools-reset-layout" title="Reset layout to default">Reset layout</button>
+    </div>
+  </div>
+
+  <div class="tools-grid" id="tools-grid">
+    {% for t in tools %}
+    <div class="tools-grid-item" data-tool-id="{{ t.id }}">
+      <div class="card border-0 shadow-sm tool-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-1">
+            <div class="d-flex align-items-center gap-2">
+              <span class="tool-drag-handle" title="Drag to reorder">⠿</span>
+              <span class="tool-icon-badge" style="color: {{ t.color }};">
+                <svg class="tool-icon" data-tool-icon="{{ t.icon }}"></svg>
+              </span>
+              <div class="fw-semibold">{{ t.label }}</div>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+              <button class="tool-resize-btn" title="Toggle size" data-tool-id="{{ t.id }}">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              </button>
+              <span class="tool-fav-star" data-tool="{{ t.id }}" title="Toggle favorite">&#9734;</span>
+            </div>
+          </div>
+          <div class="tool-card-desc" style="color: {{ t.color }};">{{ t.desc }}</div>
+          {% include '_tool_panes/' + t.id + '.html' %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% endblock %}

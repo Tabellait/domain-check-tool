@@ -1,0 +1,19 @@
+<form id="qrcode-form" autocomplete="off">
+  <div id="qr-fields-url" class="qr-fields mb-2"><input id="qr-url" class="form-control form-control-sm" placeholder="https://example.com" /></div>
+  <div id="qr-fields-text" class="qr-fields d-none mb-2"><input id="qr-text" class="form-control form-control-sm" placeholder="Any text…" /></div>
+  <div id="qr-fields-wifi" class="qr-fields d-none mb-2"><div class="d-flex gap-2"><input id="qr-wifi-ssid" class="form-control form-control-sm" placeholder="SSID" style="flex:2" /><input id="qr-wifi-pass" class="form-control form-control-sm" placeholder="Password" style="flex:2" /><select id="qr-wifi-enc" class="form-select form-select-sm" style="flex:1;min-width:70px"><option value="WPA" selected>WPA</option><option value="WPA">WPA2</option><option value="WPA">WPA3</option><option value="WEP">WEP</option><option value="nopass">None</option></select></div></div>
+  <div id="qr-fields-email" class="qr-fields d-none mb-2"><div class="d-flex gap-2"><input id="qr-email-addr" class="form-control form-control-sm" placeholder="user@example.com" style="flex:1" /><input id="qr-email-subj" class="form-control form-control-sm" placeholder="Subject" style="flex:1" /></div></div>
+  <div id="qr-fields-phone" class="qr-fields d-none mb-2"><input id="qr-phone" class="form-control form-control-sm" placeholder="+1234567890" /></div>
+  <div class="d-flex gap-2 align-items-center">
+    <select id="qr-mode-select" class="form-select form-select-sm" style="width:5.5rem">
+      <option value="url" selected>URL</option>
+      <option value="text">Text</option>
+      <option value="wifi">WiFi</option>
+      <option value="email">Email</option>
+      <option value="phone">Phone</option>
+    </select>
+    <select id="qr-size" class="form-select form-select-sm" style="width:5.5rem"><option value="200">200</option><option value="300" selected>300</option><option value="400">400</option><option value="512">512</option></select>
+    <span class="text-secondary small">px</span>
+    <button id="qrcode-btn" class="btn btn-sm btn-outline-secondary ms-auto" type="submit">Generate</button>
+  </div>
+</form>

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="dash-header">
+    <div class="d-flex align-items-center gap-2">
+      <a href="{{ url_for('main.tools') }}" class="btn btn-sm btn-outline-secondary">&larr; All tools</a>
+      <div>
+        <div class="dash-title d-flex align-items-center gap-2">
+          <span class="tool-icon-badge" style="color: {{ tool.color }};">
+            <svg class="tool-icon" data-tool-icon="{{ tool.icon }}"></svg>
+          </span>
+          {{ tool.label }}
+          <span class="tool-fav-star fs-5" data-tool="{{ tool.id }}" title="Toggle favorite">&#9734;</span>
+        </div>
+        <div class="small" style="color: {{ tool.color }}; opacity: 0.8;">{{ tool.desc }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-4" id="toolbox">
+    <div class="card-body">
+      {% include '_tool_panes/' + tool.id + '.html' %}
+    </div>
+  </div>
+{% endblock %}

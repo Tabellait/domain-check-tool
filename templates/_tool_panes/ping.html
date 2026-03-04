@@ -1,0 +1,18 @@
+<form id="ping-form" class="d-flex gap-2 align-items-end flex-wrap" autocomplete="off">
+  <div class="flex-grow-1">
+    <label class="form-label mb-1">Host</label>
+    <input id="ping-host" class="form-control" placeholder="example.com or 1.2.3.4" />
+  </div>
+  <div>
+    <label class="form-label mb-1">Count</label>
+    <select id="ping-count" class="form-select" style="width: 6.5rem;">
+      <option value="4" selected>4</option>
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="8">8</option>
+      <option value="10">10</option>
+      <option value="0">Continuous</option>
+    </select>
+  </div>
+  <button id="ping-btn" class="btn btn-outline-secondary" type="submit">Ping</button>
+</form>

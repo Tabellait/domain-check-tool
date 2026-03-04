@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  {% set embed = request.args.get('embed') == '1' %}
+  {% if not embed %}
+    <div class="mb-3">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          <li class="breadcrumb-item"><a href="{{ url_for('main.domains') }}">Dashboard</a></li>
+          <li class="breadcrumb-item"><a href="{{ url_for('main.domains_all') }}">All domains</a></li>
+          <li class="breadcrumb-item active" aria-current="page">{{ domain.name }}</li>
+        </ol>
+      </nav>
+      <div class="d-flex align-items-start justify-content-between">
+        <div>
+          <h1 class="h4 mb-0">{{ domain.name }}</h1>
+          <div class="text-secondary small">Latest report and recent checks.</div>
+        </div>
+        <div class="d-flex gap-2">
+          {% set nxt = request.args.get('next') or '' %}
+          {% if nxt and nxt.startswith('/') and not nxt.startswith('//') %}
+            <a class="btn btn-sm btn-outline-secondary" href="{{ nxt }}">Back</a>
+          {% else %}
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.domains_all') }}">Back</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="mb-2">
+      <div class="fw-semibold">{{ domain.name }}</div>
+    </div>
+  {% endif %}
+
+  <div class="row g-3">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          {% if not latest_run %}
+            <div class="text-secondary">No checks yet.</div>
+          {% else %}
+            <div class="d-flex align-items-start justify-content-between mb-2">
+              <div class="fw-semibold">Latest</div>
+              <a class="btn btn-sm btn-outline-info" href="{{ url_for('main.run_detail', run_id=latest_run.id) }}">Open full report</a>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              {% for item in (latest_checklist or []) %}
+                {% if item.status == 'ok' %}
+                  <span class="badge text-bg-success">{{ item.label }}</span>
+                {% elif item.status == 'bad' %}
+                  <span class="badge text-bg-danger">{{ item.label }}</span>
+                {% elif item.status == 'warn' %}
+                  <span class="badge text-bg-warning">{{ item.label }}</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">{{ item.label }}</span>
+                {% endif %}
+              {% endfor %}
+            </div>
+
+            <div class="mt-2 text-secondary small">
+              Started: {{ latest_run.started_at|prague_dt('%Y-%m-%d %H:%M:%S') }}
+              {% if latest_run.finished_at %}— Finished: {{ latest_run.finished_at|prague_dt('%Y-%m-%d %H:%M:%S') }}{% endif %}
+            </div>
+
+            {% if latest_run.error %}
+              <div class="alert alert-danger mt-3 mb-0">{{ latest_run.error }}</div>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="fw-semibold mb-2">Recent checks</div>
+
+          {% if not runs %}
+            <div class="text-secondary">No checks yet.</div>
+          {% else %}
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Run</th>
+                    <th>Status</th>
+                    <th>Started</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for r in runs %}
+                    <tr>
+                      <td><code class="small">#{{ r.id }}</code></td>
+                      <td>
+                        {% if r.status == 'ok' %}
+                          <span class="badge text-bg-success">OK</span>
+                        {% elif r.status == 'running' %}
+                          <span class="badge text-bg-warning">Running</span>
+                        {% else %}
+                          <span class="badge text-bg-danger">{{ r.status }}</span>
+                        {% endif %}
+                      </td>
+                      <td class="text-secondary small">{{ r.started_at|prague_dt('%Y-%m-%d %H:%M:%S') }}</td>
+                      <td class="text-end">
+                        <a class="btn btn-sm btn-outline-info" href="{{ url_for('main.run_detail', run_id=r.id) }}">Report</a>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

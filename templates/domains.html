@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  {# ── Favorite Tools (populated by JS from localStorage) ── #}
+  <div class="mb-4" id="dash-fav-section">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <div class="fw-semibold">Favorite Tools</div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-outline-secondary d-none" id="dash-reset-layout" title="Reset dashboard layout">Reset layout</button>
+        <a href="{{ url_for('main.tools') }}" class="btn btn-sm btn-outline-secondary">All tools</a>
+      </div>
+    </div>
+    <div class="tools-grid" id="dash-fav-grid">
+      {# Cards injected by JS #}
+    </div>
+    <div class="text-secondary small d-none" id="dash-fav-empty">
+      No favorite tools yet. <a href="{{ url_for('main.tools') }}">Go to Tools</a> and star the ones you use most.
+    </div>
+  </div>
+
+{% endblock %}

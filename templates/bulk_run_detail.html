@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="mb-3">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.domains') }}">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Run #{{ runlog.id }}</li>
+      </ol>
+    </nav>
+    <div class="d-flex align-items-start justify-content-between">
+      <div>
+        <h1 class="h4 mb-0">Run #{{ runlog.id }}</h1>
+        <div class="text-secondary small">
+          {{ runlog.source }} — started {{ runlog.started_at|prague_dt('%Y-%m-%d %H:%M:%S') }}
+          {% if runlog.finished_at %}— finished {{ runlog.finished_at|prague_dt('%Y-%m-%d %H:%M:%S') }}{% endif %}
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.domains') }}">Back</a>
+        <a class="btn btn-sm btn-outline-info" href="{{ url_for('main.bulk_run_csv', run_id=runlog.id) }}">Download CSV</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <form method="get" action="{{ url_for('main.bulk_run_detail', run_id=runlog.id) }}" class="row g-2 align-items-end mb-2 domains-all-filters">
+            <div class="col-12 col-md-4">
+              <label class="form-label small mb-1">Search</label>
+              <input class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Search domains..." />
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label small mb-1">Filter</label>
+              <select class="form-select form-select-sm" name="filter">
+                <option value="" {% if not flt %}selected{% endif %}>Any</option>
+                <option value="ok" {% if flt == 'ok' %}selected{% endif %}>OK</option>
+                <option value="error" {% if flt == 'error' %}selected{% endif %}>Errors</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label small mb-1">Sort</label>
+              <select class="form-select form-select-sm" name="sort">
+                <option value="" {% if not sort %}selected{% endif %}>Default</option>
+                <option value="domain" {% if sort == 'domain' %}selected{% endif %}>Domain</option>
+                <option value="status" {% if sort == 'status' %}selected{% endif %}>Status</option>
+                <option value="health" {% if sort == 'health' %}selected{% endif %}>Health</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-auto">
+              <button class="btn btn-sm btn-outline-info" type="submit">Apply</button>
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.bulk_run_detail', run_id=runlog.id) }}">Reset</a>
+            </div>
+          </form>
+
+          <div class="d-flex flex-wrap gap-2 mb-2">
+            <a class="badge text-bg-secondary text-decoration-none" href="{{ url_for('main.bulk_run_detail', run_id=runlog.id, q=q) }}">Total: {{ runlog.domains_total }}</a>
+            <a class="badge text-bg-success text-decoration-none" href="{{ url_for('main.bulk_run_detail', run_id=runlog.id, filter='ok', q=q) }}">OK: {{ runlog.domains_ok }}</a>
+            <a class="badge text-bg-danger text-decoration-none" href="{{ url_for('main.bulk_run_detail', run_id=runlog.id, filter='error', q=q) }}">Errors: {{ runlog.domains_error }}</a>
+            {% if runlog.status == 'ok' %}
+              <span class="badge text-bg-success">Status: OK</span>
+            {% elif runlog.status == 'error' %}
+              <span class="badge text-bg-danger">Status: Error</span>
+            {% else %}
+              <span class="badge text-bg-warning">Status: {{ runlog.status }}</span>
+            {% endif %}
+          </div>
+
+          {% if not rows %}
+            <div class="text-secondary small">No per-domain report data captured for this run.</div>
+          {% else %}
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th><a class="link-secondary" href="{{ url_for('main.bulk_run_detail', run_id=runlog.id, sort='domain', filter=flt, q=q) }}">Domain</a></th>
+                    <th><a class="link-secondary" href="{{ url_for('main.bulk_run_detail', run_id=runlog.id, sort='status', filter=flt, q=q) }}">Status</a></th>
+                    <th><a class="link-secondary" href="{{ url_for('main.bulk_run_detail', run_id=runlog.id, sort='health', filter=flt, q=q) }}">Health</a></th>
+                    <th>MX</th>
+                    <th>SPF</th>
+                    <th>DMARC</th>
+                    <th>DNSBL</th>
+                    <th>DomainBL</th>
+                    <th>TLS</th>
+                    <th>Error</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for r in rows %}
+                    {% set s = r.get('summary', {}) %}
+                    <tr>
+                      <td>
+                        {% if r.get('run_id') %}
+                          <a class="link-body-emphasis text-decoration-none" href="#" data-report-url="{{ url_for('main.run_detail', run_id=r.get('run_id'), embed=1) }}" data-domain="{{ r.get('domain') }}">
+                            <code class="small">{{ r.get('domain') }}</code>
+                          </a>
+                        {% else %}
+                          <code class="small">{{ r.get('domain') }}</code>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if r.get('status') == 'ok' %}
+                          <span class="badge text-bg-success">OK</span>
+                        {% else %}
+                          <span class="badge text-bg-danger">{{ r.get('status') or 'error' }}</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if r.get('health') == 'ok' %}
+                          <span class="badge text-bg-success">OK</span>
+                        {% elif r.get('health') == 'warn' %}
+                          <span class="badge text-bg-warning">Review</span>
+                        {% elif r.get('health') == 'unknown' %}
+                          <span class="badge text-bg-secondary">Unknown</span>
+                        {% else %}
+                          <span class="badge text-bg-warning">Attention</span>
+                        {% endif %}
+                      </td>
+                      <td>{% if s.get('has_mx') %}<span class="badge text-bg-success">Yes</span>{% else %}<span class="badge text-bg-danger">No</span>{% endif %}</td>
+                      <td>{% if s.get('has_spf') %}<span class="badge text-bg-success">Yes</span>{% else %}<span class="badge text-bg-danger">No</span>{% endif %}</td>
+                      <td>{% if s.get('has_dmarc') %}<span class="badge text-bg-success">Yes</span>{% else %}<span class="badge text-bg-warning">No</span>{% endif %}</td>
+                      <td>{% if s.get('a_or_aaaa_listed') or s.get('mx_listed') %}<span class="badge text-bg-danger">Listed</span>{% else %}<span class="badge text-bg-success">Clean</span>{% endif %}</td>
+                      <td>
+                        {% if s.get('domain_listed') is true %}<span class="badge text-bg-danger">Listed</span>
+                        {% elif s.get('domain_listed') is false %}<span class="badge text-bg-success">Clean</span>
+                        {% else %}<span class="badge text-bg-secondary">—</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if s.get('tls_supported') %}
+                          {% if s.get('tls_ok') %}<span class="badge text-bg-success">OK</span>
+                          {% else %}<span class="badge text-bg-danger">Error</span>
+                          {% endif %}
+                        {% else %}
+                          <span class="badge text-bg-secondary">—</span>
+                        {% endif %}
+                      </td>
+                      <td class="text-secondary small">{{ r.get('error') or '—' }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

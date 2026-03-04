@@ -1,0 +1,577 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  {% set embed = request.args.get('embed') == '1' %}
+  {% if not embed %}
+    <div class="mb-3">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          <li class="breadcrumb-item"><a href="{{ url_for('main.domains') }}">Dashboard</a></li>
+          {% set nxt = request.args.get('next') or '' %}
+          {% if nxt and nxt.startswith('/domains/all') %}
+            <li class="breadcrumb-item"><a href="{{ url_for('main.domains_all') }}">All domains</a></li>
+          {% endif %}
+          <li class="breadcrumb-item active" aria-current="page">{{ run.domain.name }}</li>
+        </ol>
+      </nav>
+      <div class="d-flex align-items-start justify-content-between">
+        <div>
+          {% if run_kind == 'quick' %}
+            <h1 class="h4 mb-0">Quick check #{{ run.id }}</h1>
+          {% else %}
+            <h1 class="h4 mb-0">Run #{{ run.id }}</h1>
+          {% endif %}
+          <div class="text-secondary small">{{ run.domain.name }}</div>
+        </div>
+        <div class="d-flex gap-2">
+          {% if nxt and nxt.startswith('/') and not nxt.startswith('//') %}
+            <a class="btn btn-sm btn-outline-secondary" href="{{ nxt }}">Back</a>
+          {% else %}
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.domains') }}">Back</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="mb-2">
+      <div class="fw-semibold">{% if run_kind == 'quick' %}Quick check #{{ run.id }}{% else %}Run #{{ run.id }}{% endif %} · {{ run.domain.name }}</div>
+    </div>
+  {% endif %}
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="fw-semibold mb-2">Status</div>
+          {% if run.status == 'ok' %}
+            <span class="badge text-bg-success">OK</span>
+          {% else %}
+            <span class="badge text-bg-danger">{{ run.status }}</span>
+          {% endif %}
+
+          <div class="mt-3 text-secondary small">
+            Started: {{ run.started_at|prague_dt('%Y-%m-%d %H:%M:%S') }}<br>
+            {% if run.finished_at %}Finished: {{ run.finished_at|prague_dt('%Y-%m-%d %H:%M:%S') }}{% endif %}
+          </div>
+
+          {% if run.error %}
+            <div class="alert alert-danger mt-3 mb-0">{{ run.error }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm mt-3">
+        <div class="card-body">
+          <div class="fw-semibold mb-2">Checks performed</div>
+          {% if not checklist %}
+            <div class="text-secondary">No structured summary available.</div>
+          {% else %}
+            <div class="d-flex flex-wrap gap-1">
+              {% for item in checklist %}
+                {% if item.status == 'ok' %}
+                  <span class="badge text-bg-success">{{ item.label }}</span>
+                {% elif item.status == 'bad' %}
+                  <span class="badge text-bg-danger">{{ item.label }}</span>
+                {% elif item.status == 'warn' %}
+                  <span class="badge text-bg-warning">{{ item.label }}</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">{{ item.label }}</span>
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="fw-semibold mb-2">Report</div>
+
+          {% if not result %}
+            <div class="text-secondary">No structured result captured for this run.</div>
+          {% else %}
+            {% set summary = result.get('summary', {}) %}
+            {% set dns = result.get('dns', {}) %}
+            {% set dnsbl = result.get('dnsbl', {}) %}
+            {% set domainbl = result.get('domainbl', {}) %}
+            {% set mailsec = result.get('mailsec', {}) %}
+            {% set tls = result.get('tls', {}) %}
+            {% set registration = result.get('registration', {}) %}
+            {% set providers = result.get('providers', {}) %}
+
+            <div class="row g-3">
+              <div class="col-12">
+                <div class="card border-0 bg-body-tertiary section-accent section-accent-summary">
+                  <div class="card-body">
+                    <div class="fw-semibold mb-2">Summary</div>
+                    <div class="d-flex flex-wrap gap-2">
+                      {% if summary.get('has_mx') %}
+                        <a class="badge text-bg-success text-decoration-none text-white" href="#section-dns">MX</a>
+                      {% else %}
+                        <a class="badge text-bg-danger text-decoration-none text-white" href="#section-dns">No MX</a>
+                      {% endif %}
+
+                      {% if summary.get('has_spf') %}
+                        <a class="badge text-bg-success text-decoration-none text-white" href="#section-mail-security">SPF</a>
+                      {% else %}
+                        <a class="badge text-bg-danger text-decoration-none text-white" href="#section-mail-security">No SPF</a>
+                      {% endif %}
+
+                      {% if summary.get('has_dmarc') %}
+                        <a class="badge text-bg-success text-decoration-none text-white" href="#section-mail-security">DMARC</a>
+                      {% else %}
+                        <a class="badge text-bg-warning text-decoration-none text-dark" href="#section-mail-security">No DMARC</a>
+                      {% endif %}
+
+                      {% if summary.get('a_or_aaaa_listed') %}
+                        <a class="badge text-bg-danger text-decoration-none text-white" href="#section-dnsbl">A/AAAA Listed</a>
+                      {% else %}
+                        <a class="badge text-bg-success text-decoration-none text-white" href="#section-dnsbl">A/AAAA Clean</a>
+                      {% endif %}
+
+                      {% if summary.get('mx_listed') %}
+                        <a class="badge text-bg-danger text-decoration-none text-white" href="#section-dnsbl">MX Listed</a>
+                      {% else %}
+                        <a class="badge text-bg-success text-decoration-none text-white" href="#section-dnsbl">MX Clean</a>
+                      {% endif %}
+
+                      {% if summary.get('domain_listed') is true %}
+                        <a class="badge text-bg-danger text-decoration-none text-white" href="#section-domain-reputation">Domain Listed</a>
+                      {% elif summary.get('domain_listed') is false %}
+                        <a class="badge text-bg-success text-decoration-none text-white" href="#section-domain-reputation">Domain Clean</a>
+                      {% else %}
+                        <a class="badge text-bg-secondary text-decoration-none text-white" href="#section-domain-reputation">Domain Unknown</a>
+                      {% endif %}
+
+                      {% if summary.get('tls_supported') %}
+                        {% if summary.get('tls_ok') %}
+                          {% if summary.get('tls_days_remaining') is not none and summary.get('tls_days_remaining') <= 30 %}
+                            <a class="badge text-bg-warning text-decoration-none text-dark" href="#section-tls">TLS Expiring</a>
+                          {% else %}
+                            <a class="badge text-bg-success text-decoration-none text-white" href="#section-tls">TLS OK</a>
+                          {% endif %}
+                        {% else %}
+                          <a class="badge text-bg-danger text-decoration-none text-white" href="#section-tls">TLS Error</a>
+                        {% endif %}
+                      {% else %}
+                        <a class="badge text-bg-secondary text-decoration-none text-white" href="#section-tls">TLS Unknown</a>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="card border-0 bg-body-tertiary section-accent section-accent-registration">
+                  <div class="card-body" id="section-registration">
+                    <div class="fw-semibold mb-2">Registration & providers</div>
+
+                    <div class="row g-3">
+                      <div class="col-12 col-md-6">
+                        <div class="fw-semibold">Registrar</div>
+                        {% if registration and registration.get('supported') %}
+                          <div class="text-secondary small">{{ registration.get('registrar') or '—' }}</div>
+                          {% if registration.get('registrar_handle') %}
+                            <div class="text-secondary small">Handle: <code>{{ registration.get('registrar_handle') }}</code></div>
+                          {% endif %}
+                          {% if registration.get('status') %}
+                            <div class="text-secondary small">Status: <code>{{ (registration.get('status') or [])|join(', ') }}</code></div>
+                          {% endif %}
+                        {% else %}
+                          <div class="text-secondary small">—</div>
+                        {% endif %}
+                      </div>
+
+                      <div class="col-12 col-md-6">
+                        <div class="fw-semibold">Providers</div>
+                        {% set dns_p = providers.get('dns', {}) %}
+                        {% set host_p = providers.get('hosting', {}) %}
+                        <div class="text-secondary small">DNS: <code>{{ dns_p.get('provider') or '—' }}</code></div>
+                        <div class="text-secondary small">Hosting/CDN: <code>{{ host_p.get('provider') or '—' }}</code></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="card border-0 bg-body-tertiary section-accent section-accent-reputation">
+                  <div class="card-body" id="section-domain-reputation">
+                    <div class="fw-semibold mb-2">Domain reputation</div>
+
+                    {% if domainbl and domainbl.get('supported') %}
+                      {% set rows = domainbl.get('results', []) %}
+                      {% if not rows %}
+                        <div class="text-secondary small">No data.</div>
+                      {% else %}
+                        <div class="table-responsive">
+                          <table class="table table-sm table-hover align-middle mb-0">
+                            <thead>
+                              <tr>
+                                <th>Zone</th>
+                                <th>Listed</th>
+                                <th>Answers</th>
+                                <th>Reason</th>
+                                <th>TTL</th>
+                                <th>Response</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {% for row in rows %}
+                                <tr>
+                                  <td><code class="small">{{ row.get('zone') }}</code></td>
+                                  <td>
+                                    {% if row.get('listed') %}
+                                      <span class="badge text-bg-danger">Listed</span>
+                                    {% else %}
+                                      <span class="badge text-bg-success">Clean</span>
+                                    {% endif %}
+                                  </td>
+                                  <td class="text-secondary small">{{ (row.get('answers') or [])|join(', ') or '—' }}</td>
+                                  <td class="text-secondary small">{{ (row.get('txt') or [])|join(' | ') or '—' }}</td>
+                                  <td class="text-secondary small">{{ row.get('ttl') or '—' }}</td>
+                                  <td class="text-secondary small">{% if row.get('response_time_ms') is not none %}{{ row.get('response_time_ms') }} ms{% else %}—{% endif %}</td>
+                                </tr>
+                              {% endfor %}
+                            </tbody>
+                          </table>
+                        </div>
+                      {% endif %}
+                    {% else %}
+                      <div class="text-secondary small">No data.</div>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="card border-0 bg-body-tertiary section-accent section-accent-mail">
+                  <div class="card-body" id="section-mail-security">
+                    <div class="fw-semibold mb-2">Mail security</div>
+
+                    <div class="row g-3">
+                      <div class="col-12 col-md-6">
+                        <div class="fw-semibold">SPF</div>
+                        {% set spf = dns.get('spf', []) %}
+                        {% if not spf %}
+                          <div class="text-secondary small">Not detected</div>
+                        {% else %}
+                          <div class="text-secondary small">Policy: <code>{{ mailsec.get('spf_all') or '—' }}</code></div>
+                          <div class="vstack gap-1 mt-1">
+                            {% for v in spf %}
+                              <code class="small">{{ v }}</code>
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </div>
+
+                      <div class="col-12">
+                        <div class="fw-semibold">PTR (reverse DNS)</div>
+                        {% set ptr = dns.get('ptr', []) %}
+                        {% if not ptr %}
+                          <div class="text-secondary small">No data.</div>
+                        {% else %}
+                          <div class="table-responsive mt-2">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                              <thead>
+                                <tr>
+                                  <th>IP</th>
+                                  <th>PTR</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {% for row in ptr %}
+                                  <tr>
+                                    <td><code class="small">{{ row.get('ip') }}</code></td>
+                                    <td class="text-secondary small">{{ (row.get('ptr') or [])|join(', ') or '—' }}</td>
+                                  </tr>
+                                {% endfor %}
+                              </tbody>
+                            </table>
+                          </div>
+                        {% endif %}
+                      </div>
+
+                      <div class="col-12 col-md-6">
+                        <div class="fw-semibold">DMARC</div>
+                        {% set dmarc = dns.get('dmarc', []) %}
+                        {% if not dmarc %}
+                          <div class="text-secondary small">Not detected</div>
+                        {% else %}
+                          <div class="text-secondary small">Policy: <code>{{ mailsec.get('dmarc_policy') or '—' }}</code>{% if mailsec.get('dmarc_pct') is not none %} (pct <code>{{ mailsec.get('dmarc_pct') }}</code>){% endif %}</div>
+                          <div class="vstack gap-1 mt-1">
+                            {% for v in dmarc %}
+                              <code class="small">{{ v }}</code>
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="card border-0 bg-body-tertiary section-accent section-accent-tls">
+                  <div class="card-body" id="section-tls">
+                    <div class="fw-semibold mb-2">TLS Certificate</div>
+                    {% if not tls %}
+                      <div class="text-secondary small">No data.</div>
+                    {% elif not tls.get('supported') %}
+                      <div class="alert alert-warning mb-0">{{ tls.get('error', 'TLS check not available.') }}</div>
+                    {% else %}
+                      {% if tls.get('ok') and tls.get('verify_ok') %}
+                        <span class="badge text-bg-success">Valid</span>
+                      {% else %}
+                        <span class="badge text-bg-danger">Invalid</span>
+                      {% endif %}
+
+                      {% if tls.get('error') %}
+                        <div class="alert alert-warning mt-2 mb-0">{{ tls.get('error') }}</div>
+                      {% endif %}
+
+                      {% if tls.get('verify_ok') is false and tls.get('verify_error') %}
+                        <div class="alert alert-warning mt-2 mb-0">{{ tls.get('verify_error') }}</div>
+                      {% endif %}
+
+                      <div class="mt-2 text-secondary small">
+                        Expires: {{ tls.get('expires_at', '—') }}<br>
+                        Days remaining: {{ tls.get('days_remaining', '—') }}
+                      </div>
+
+                      {% if tls.get('san') %}
+                        <div class="mt-2">
+                          <div class="fw-semibold">SAN</div>
+                          <div class="vstack gap-1 mt-1">
+                            {% for name in tls.get('san', []) %}
+                              <code class="small">{{ name }}</code>
+                            {% endfor %}
+                          </div>
+                        </div>
+                      {% endif %}
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="card border-0 bg-body-tertiary section-accent section-accent-dns">
+                  <div class="card-body" id="section-dns">
+                    <div class="fw-semibold mb-2">DNS</div>
+
+                    <div class="row g-3">
+                      <div class="col-12 col-md-6">
+                        <div class="fw-semibold">NS</div>
+                        {% set ns = dns.get('ns', []) %}
+                        {% if not ns %}
+                          <div class="text-secondary small">None</div>
+                        {% else %}
+                          <div class="vstack gap-1 mt-1">
+                            {% for v in ns %}
+                              <code class="small">{{ v }}</code>
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </div>
+
+                      <div class="col-12 col-md-6">
+                        <div class="fw-semibold">CNAME</div>
+                        {% set cn = dns.get('cname', []) %}
+                        {% if not cn %}
+                          <div class="text-secondary small">None</div>
+                        {% else %}
+                          <div class="vstack gap-1 mt-1">
+                            {% for v in cn %}
+                              <code class="small">{{ v }}</code>
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </div>
+
+                      <div class="col-12 col-md-6">
+                        <div class="fw-semibold">A / AAAA</div>
+                        {% set ips = dns.get('a_aaaa', []) %}
+                        {% if not ips %}
+                          <div class="text-secondary small">None</div>
+                        {% else %}
+                          <div class="vstack gap-1 mt-1">
+                            {% for ip in ips %}
+                              <code class="small">{{ ip }}</code>
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </div>
+
+                      <div class="col-12 col-md-6">
+                        <div class="fw-semibold">MX</div>
+                        {% set mx = dns.get('mx', []) %}
+                        {% if not mx %}
+                          <div class="text-secondary small">None</div>
+                        {% else %}
+                          <div class="vstack gap-1 mt-1">
+                            {% for v in mx %}
+                              <code class="small">{{ v }}</code>
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </div>
+
+                      <div class="col-12 col-md-6">
+                        <div class="fw-semibold">SPF</div>
+                        {% set spf = dns.get('spf', []) %}
+                        {% if not spf %}
+                          <div class="text-secondary small">Not detected</div>
+                        {% else %}
+                          <div class="vstack gap-1 mt-1">
+                            {% for v in spf %}
+                              <code class="small">{{ v }}</code>
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </div>
+
+                      <div class="col-12 col-md-6">
+                        <div class="fw-semibold">DMARC</div>
+                        {% set dmarc = dns.get('dmarc', []) %}
+                        {% if not dmarc %}
+                          <div class="text-secondary small">Not detected</div>
+                        {% else %}
+                          <div class="vstack gap-1 mt-1">
+                            {% for v in dmarc %}
+                              <code class="small">{{ v }}</code>
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="card border-0 bg-body-tertiary section-accent section-accent-dnsbl">
+                  <div class="card-body" id="section-dnsbl">
+                    <div class="fw-semibold mb-2">DNSBL</div>
+
+                    {% set a_dnsbl = dnsbl.get('a_aaaa', []) %}
+                    {% set mx_dnsbl = dnsbl.get('mx', []) %}
+
+                    <div class="fw-semibold">A/AAAA IPs</div>
+                    {% if not a_dnsbl %}
+                      <div class="text-secondary small">No data.</div>
+                    {% else %}
+                      <div class="table-responsive mt-2">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                          <thead>
+                            <tr>
+                              <th>IP</th>
+                              <th>Zone</th>
+                              <th>Listed</th>
+                              <th>Reason</th>
+                              <th>TTL</th>
+                              <th>Response</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {% for iprow in a_dnsbl %}
+                              {% if not iprow.get('supported') %}
+                                <tr>
+                                  <td><code class="small">{{ iprow.get('ip') }}</code></td>
+                                  <td colspan="5" class="text-secondary small">Unsupported (IPv6 not checked)</td>
+                                </tr>
+                              {% else %}
+                                {% for z in iprow.get('zones', []) %}
+                                  <tr>
+                                    <td><code class="small">{{ iprow.get('ip') }}</code></td>
+                                    <td><code class="small">{{ z.get('zone') }}</code></td>
+                                    <td>
+                                      {% if z.get('listed') %}
+                                        <span class="badge text-bg-danger">Listed</span>
+                                      {% else %}
+                                        <span class="badge text-bg-success">Clean</span>
+                                      {% endif %}
+                                    </td>
+                                    <td class="text-secondary small">{{ (z.get('txt') or [])|join(' | ') or '—' }}</td>
+                                    <td class="text-secondary small">{{ z.get('ttl') or '—' }}</td>
+                                    <td class="text-secondary small">{% if z.get('response_time_ms') is not none %}{{ z.get('response_time_ms') }} ms{% else %}—{% endif %}</td>
+                                  </tr>
+                                {% endfor %}
+                              {% endif %}
+                            {% endfor %}
+                          </tbody>
+                        </table>
+                      </div>
+                    {% endif %}
+
+                    <div class="fw-semibold mt-3">MX IPs</div>
+                    {% if not mx_dnsbl %}
+                      <div class="text-secondary small">No data.</div>
+                    {% else %}
+                      <div class="table-responsive mt-2">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                          <thead>
+                            <tr>
+                              <th>MX Host</th>
+                              <th>IP</th>
+                              <th>Zone</th>
+                              <th>Listed</th>
+                              <th>Reason</th>
+                              <th>TTL</th>
+                              <th>Response</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {% for iprow in mx_dnsbl %}
+                              {% if not iprow.get('supported') %}
+                                <tr>
+                                  <td><code class="small">{{ iprow.get('mx_host') }}</code></td>
+                                  <td><code class="small">{{ iprow.get('ip') }}</code></td>
+                                  <td colspan="5" class="text-secondary small">Unsupported (IPv6 not checked)</td>
+                                </tr>
+                              {% else %}
+                                {% for z in iprow.get('zones', []) %}
+                                  <tr>
+                                    <td><code class="small">{{ iprow.get('mx_host') }}</code></td>
+                                    <td><code class="small">{{ iprow.get('ip') }}</code></td>
+                                    <td><code class="small">{{ z.get('zone') }}</code></td>
+                                    <td>
+                                      {% if z.get('listed') %}
+                                        <span class="badge text-bg-danger">Listed</span>
+                                      {% else %}
+                                        <span class="badge text-bg-success">Clean</span>
+                                      {% endif %}
+                                    </td>
+                                    <td class="text-secondary small">{{ (z.get('txt') or [])|join(' | ') or '—' }}</td>
+                                    <td class="text-secondary small">{{ z.get('ttl') or '—' }}</td>
+                                    <td class="text-secondary small">{% if z.get('response_time_ms') is not none %}{{ z.get('response_time_ms') }} ms{% else %}—{% endif %}</td>
+                                  </tr>
+                                {% endfor %}
+                              {% endif %}
+                            {% endfor %}
+                          </tbody>
+                        </table>
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <details>
+                  <summary class="text-secondary">Raw data</summary>
+                  {% if run.result_json %}
+                    <pre class="codeblock mt-2 mb-0">{{ run.result_json }}</pre>
+                  {% else %}
+                    <div class="text-secondary mt-2">No raw JSON captured.</div>
+                  {% endif %}
+                </details>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
